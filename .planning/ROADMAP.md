@@ -30,7 +30,7 @@
   2. セッションに有効期限が存在し、操作中にスライド延長される仕組みが実装されている
   3. CSRF対策ミドルウェアがstate-changing requestに適用されている
   4. ログイン成功時にセッションIDが再生成される（旧IDが無効化される）ことをcurlで確認できる
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
 - [ ] 01-01-PLAN.md — Monorepo scaffolding, DB schema, Hono server with CORS and session middleware (AUTH-07, AUTH-04 partial)
 - [ ] 01-02-PLAN.md — CSRF middleware, sliding session extension, session regeneration helper (AUTH-04, AUTH-05, AUTH-06)
@@ -101,7 +101,7 @@ Plans:
 
 | フェーズ | プラン完了 | ステータス | 完了日 |
 |-------|----------------|--------|-----------|
-| 1. Foundation & DB Setup | 0/2 | Planning complete | - |
+| 1. Foundation & DB Setup | 1/2 | In Progress|  |
 | 2. Backend Authentication API | 0/TBD | Not started | - |
 | 3. Backend Todo API | 0/TBD | Not started | - |
 | 4. Frontend Foundation & Auth UI | 0/TBD | Not started | - |

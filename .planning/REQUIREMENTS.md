@@ -12,10 +12,10 @@
 - [ ] **AUTH-01**: ユーザーがユーザー名とパスワードでアカウントを作成できる
 - [ ] **AUTH-02**: ユーザーがログインし、セッションが発行される
 - [ ] **AUTH-03**: ユーザーがどのページからでもログアウトできる
-- [ ] **AUTH-04**: セッションに有効期限があり、操作中は自動延長される
+- [x] **AUTH-04**: セッションに有効期限があり、操作中は自動延長される
 - [ ] **AUTH-05**: CSRF対策が実装されている（state-changing requestを保護）
 - [ ] **AUTH-06**: ログイン成功時にセッションIDが再生成される（セッション固定攻撃防止）
-- [ ] **AUTH-07**: セッションCookieにHttpOnly・Secure・SameSite属性が設定されている
+- [x] **AUTH-07**: セッションCookieにHttpOnly・Secure・SameSite属性が設定されている
 - [ ] **AUTH-08**: ユーザーがアクティブなセッション一覧を確認できる（デバイス別）
 - [ ] **AUTH-09**: ユーザーが特定のセッションを無効化できる
 
@@ -68,10 +68,10 @@
 | AUTH-01 | Phase 2 | Pending |
 | AUTH-02 | Phase 2 | Pending |
 | AUTH-03 | Phase 2 | Pending |
-| AUTH-04 | Phase 1 | Pending |
+| AUTH-04 | Phase 1 | Complete |
 | AUTH-05 | Phase 1 | Pending |
 | AUTH-06 | Phase 1 | Pending |
-| AUTH-07 | Phase 1 | Pending |
+| AUTH-07 | Phase 1 | Complete |
 | AUTH-08 | Phase 2 | Pending |
 | AUTH-09 | Phase 2 | Pending |
 | TODO-01 | Phase 3 | Pending |
