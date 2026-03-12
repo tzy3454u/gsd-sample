@@ -1,0 +1,9 @@
+{
+  "name": "todo-app",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev:server": "cd server && bun run --hot src/index.ts",
+    "dev:client": "cd client && bun run dev",
+    "migrate": "cd server && bun run src/db/migrate.ts"
+  }
+}
