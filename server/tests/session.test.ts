@@ -40,11 +40,10 @@ describe('Session Expiry & Sliding Extension (AUTH-04)', () => {
     expect(typeof sessionConfig).toBe('function');
     // 1時間 = 3600秒
     // この値はsession.tsに明示されているため、ファイルの存在確認をテストとする
+    const { resolve } = await import('path');
+    const sessionFilePath = resolve(import.meta.dir, '../src/middleware/session.ts');
     const fs = await import('fs');
-    const sessionFile = fs.readFileSync(
-      new URL('../../src/middleware/session.ts', import.meta.url).pathname,
-      'utf-8'
-    );
+    const sessionFile = fs.readFileSync(sessionFilePath, 'utf-8');
     expect(sessionFile).toContain('expireAfterSeconds: 3600');
     expect(sessionFile).toContain('autoExtendExpiration: false');
   });

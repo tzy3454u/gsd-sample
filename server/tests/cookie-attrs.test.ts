@@ -21,11 +21,10 @@ describe('Cookie Security Attributes (AUTH-07)', () => {
   it('sets Secure flag in production mode', async () => {
     // NODE_ENV=productionのとき、sessionConfig設定でsecure:trueになることを確認
     // session.tsの設定ファイルを直接検査する
+    const { resolve } = await import('path');
+    const sessionFilePath = resolve(import.meta.dir, '../src/middleware/session.ts');
     const fs = await import('fs');
-    const sessionFile = fs.readFileSync(
-      new URL('../../src/middleware/session.ts', import.meta.url).pathname,
-      'utf-8'
-    );
+    const sessionFile = fs.readFileSync(sessionFilePath, 'utf-8');
     // secure: process.env.NODE_ENV === 'production' のパターンを確認
     expect(sessionFile).toContain("process.env.NODE_ENV === 'production'");
   });
