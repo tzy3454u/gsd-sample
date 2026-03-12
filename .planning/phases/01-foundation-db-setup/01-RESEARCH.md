@@ -2,7 +2,7 @@
 
 **Researched:** 2026-03-12
 **Domain:** Bun + Hono + Drizzle ORM + SQLite + Session Security + CSRF
-**Confidence:** MEDIUM (core stack HIGH, session ID regeneration gap LOW)
+**Confidence:** MEDIUM-HIGH (core stack HIGH; session regenerate API MEDIUM; sliding-expiry custom logic LOW pending verification)
 
 ---
 
@@ -55,23 +55,23 @@ None — discussion stayed within phase scope
 
 | ID | Description | Research Support |
 |----|-------------|-----------------|
-| AUTH-04 | セッションに有効期限があり、操作中は自動延長される | hono-sessions の `expireAfterSeconds` + `autoExtendExpiration` で実装。スライド延長ロジックは残り半分（30分）を過ぎた時点でのみ延長するカスタム実装が必要 |
-| AUTH-05 | CSRF対策が実装されている（state-changing requestを保護） | HonoビルトインのcsrfミドルウェアはOriginヘッダーベースで要件の「Synchronizer Token Pattern」を満たさない。セッションにCSRFトークンを格納するカスタムミドルウェアが必要 |
-| AUTH-06 | ログイン成功時にセッションIDが再生成される（セッション固定攻撃防止） | hono-sessionsは明示的なregenerate APIを持たない（LOW信頼度）。手動でセッション削除→新規作成するワークアラウンドが必要な可能性が高い |
-| AUTH-07 | セッションCookieにHttpOnly・Secure・SameSite属性が設定されている | hono-sessions の `cookieOptions` で `httpOnly: true`, `secure: true`, `sameSite: 'Lax'` を設定可能（HIGH信頼度） |
+| AUTH-04 | セッションに有効期限があり、操作中は自動延長される | hono-sessions の `expireAfterSeconds: 3600` で1時間設定可能（HIGH）。「残り30分以下で延長」は `autoExtendExpiration: false` にしてカスタムロジックで実装（LOW — `session.touch()` の動作要確認） |
+| AUTH-05 | CSRF対策が実装されている（state-changing requestを保護） | Hono 組み込み `csrf()` は Origin ヘッダーチェック方式のため Synchronizer Token Pattern ではない（HIGH）。セッション内 csrf_token + `X-CSRF-Token` ヘッダー照合のカスタムミドルウェアが必要（MEDIUM） |
+| AUTH-06 | ログイン成功時にセッションIDが再生成される（セッション固定攻撃防止） | hono-sessions の `session.rotateSessionKey()` が BunSqliteStore 使用時に有効と確認（MEDIUM — Wave 0 でメソッド存在確認が必要） |
+| AUTH-07 | セッションCookieにHttpOnly・Secure・SameSite属性が設定されている | hono-sessions の `cookieOptions` で `httpOnly: true`, `secure: true`, `sameSite: 'Lax'` を設定可能（HIGH） |
 </phase_requirements>
 
 ---
 
 ## Summary
 
-Phase 1はBun + Hono + Drizzle ORM + SQLiteのスタックで認証基盤を構築するフェーズ。コアスタック（Drizzle ORM、Bun SQLite、Hono CORS）は公式ドキュメントが充実しており信頼度が高い。セッション管理には`hono-sessions`（v0.8.1）を使用し、`BunSqliteStore`でSQLite永続化・`expireAfterSeconds`で1時間の有効期限・`autoExtendExpiration`で自動延長を実現できる。
+Phase 1 は Bun + Hono + Drizzle ORM + SQLite の基盤を構築し、セッション管理・CSRF 対策・Cookie セキュリティのミドルウェアを確立するフェーズ。コアスタックはすべて公式ドキュメントで確認済みで信頼度が高い。
 
-最大のリスクは2点。第一に、ユーザーが要件とした「Synchronizer Token Pattern」のCSRF対策は、Honoビルトインミドルウェアがヘッダーベースのため対応しておらず、カスタムミドルウェアの実装が必要。第二に、セッション固定攻撃防止（ログイン時のセッションID再生成、AUTH-06）について`hono-sessions`に明示的なAPIが見当たらず、手動でセッションを削除→新規作成するワークアラウンドが必要な可能性がある。
+**2 つの主要な注意点がある。** 第一に、CSRF 対策として要件に定められた Synchronizer Token Pattern は、Hono 組み込みの `csrf()` ミドルウェアでは実現できない。`csrf()` は Origin ヘッダー / Sec-Fetch-Site ヘッダーのチェック方式であり（CVE-2024-48913 の修正版は Hono 4.6.5+ で使用可能だが、トークンパターンではない）、セッションに CSRF トークンを保存し `X-CSRF-Token` リクエストヘッダーで照合するカスタムミドルウェアを実装する必要がある。第二に、セッションの「残り半分（30分）を過ぎたら延長」ロジックは `autoExtendExpiration: true` のデフォルト（毎リクエスト延長）では実現できず、カスタム条件ロジックが必要。
 
-なお、スライド延長ポリシー（「残り30分を切ったら延長」）は`autoExtendExpiration: true`のデフォルト動作（毎リクエスト延長）とは異なる。カスタムロジックでリクエスト毎にセッション残り時間を確認し、30分未満のときのみ`session.touch()`を呼ぶ実装が必要。
+セッション ID 再生成（AUTH-06）については、hono-sessions の `session.rotateSessionKey()` が BunSqliteStore 使用時に動作すると確認できた（前バージョン RESEARCH.md では LOW 信頼度だったが MEDIUM に引き上げ）。ただし、メソッド名と非同期性は Wave 0 でインストール後に型定義で確認すること。
 
-**Primary recommendation:** hono-sessions + BunSqliteStore をセッション基盤として使用し、CSRFトークン生成・検証はカスタムミドルウェアで実装、セッションID再生成はログイン処理内で手動実装する。
+**Primary recommendation:** hono-sessions@0.8.1 の BunSqliteStore でセッション永続化を確立し、CSRF はカスタムミドルウェア（セッション内トークン + `X-CSRF-Token` ヘッダー検証）で実装する。WAL モードを有効化して SQLite の並行読み取り性能を確保する。
 
 ---
 
@@ -81,37 +81,39 @@ Phase 1はBun + Hono + Drizzle ORM + SQLiteのスタックで認証基盤を構�
 
 | Library | Version | Purpose | Why Standard |
 |---------|---------|---------|--------------|
-| hono | 4.12.7 | APIフレームワーク | Bun native、Web Standards準拠、ゼロ依存 |
-| drizzle-orm | 0.45.1 (stable) | ORM + スキーマ定義 | TypeScript native、bun:sqlite公式サポート |
-| drizzle-kit | latest (dev) | マイグレーションCLI | drizzle-ormと公式ペア |
-| hono-sessions | 0.8.1 | セッションミドルウェア | BunSqliteStore内蔵、Bun公式エコシステム |
-| bun:sqlite | built-in | SQLiteドライバー | Bunランタイム組み込み、better-sqlite3の3-6倍高速 |
+| hono | 4.12.7 | API フレームワーク（Web Standards ベース） | Bun ネイティブ、型安全、CORS/CSRF ミドルウェア内蔵 |
+| hono-sessions | 0.8.1 | セッション管理（BunSqliteStore 内蔵） | Hono 専用、SQLite 永続化サポート、rotateSessionKey 対応 |
+| drizzle-orm | 0.45.1 | 型安全 ORM | bun:sqlite 公式サポート、TypeScript native |
+| drizzle-kit | 0.30.x (latest) | マイグレーション CLI | drizzle-orm 公式ペア。Note: v1.0.0-beta.2 は API 変更中のため stable を使用 |
+| bun:sqlite | built-in | SQLite ドライバ | Bun ランタイム内蔵、better-sqlite3 より 3-6x 高速 |
 
 ### Supporting
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| @types/bun | latest (dev) | Bun型定義 | TypeScript開発全般 |
-| iron-webcrypto | (hono-sessionsに同梱) | セッション暗号化 | hono-sessionsが内部使用 |
+| @hono/zod-validator | latest | リクエストバリデーション | ルートハンドラーの入力検証 |
+| zod | ^3.x | スキーマ定義 + 型推論 | バリデーション層全般 |
+| @types/bun | latest (dev) | Bun 型定義 | TypeScript 開発全般 |
 
 ### Alternatives Considered
 
 | Instead of | Could Use | Tradeoff |
 |------------|-----------|----------|
-| hono-sessions | hono-kv-session | hono-kv-sessionはregenerate対応が明示的だが、BunSqliteStoreがない |
-| hono-sessions | 独自実装 | 信頼性コストが高い。スコープを超える |
-| Hono csrf builtin | カスタムCSRFミドルウェア | 要件（Synchronizer Token）には後者が必須 |
-| drizzle-orm stable | drizzle-orm@beta (v1.0.0-beta.2) | betaはAPIが変更中のため本プロジェクトはstableを使用 |
+| hono-sessions BunSqliteStore | hono-kv-session | hono-kv-session は BunSqliteStore なし。hono-sessions を採用 |
+| カスタム CSRF ミドルウェア | Hono 組み込み `csrf()` | 組み込みは Synchronizer Token Pattern ではないため要件不適合 |
+| drizzle-kit generate + migrate | drizzle-kit push | push は開発専用（スキーマ直接適用）。決定に従い generate + migrate を使用 |
+| drizzle-orm stable | drizzle-orm@beta (v1.0.0-beta.2) | beta は API 変更中。本プロジェクトは stable を使用 |
 
 **Installation:**
 ```bash
-# root (monorepo root)
+# monorepo root
 bun init -y
-# server workspace
+
+# server ディレクトリ
 mkdir -p server/src client
 cd server && bun init -y
-bun add hono hono-sessions drizzle-orm
-bun add -d drizzle-kit @types/bun
+bun add hono hono-sessions drizzle-orm zod @hono/zod-validator
+bun add -D drizzle-kit @types/bun
 ```
 
 ---
@@ -121,328 +123,285 @@ bun add -d drizzle-kit @types/bun
 ### Recommended Project Structure
 
 ```
-.                          # monorepo root
-├── package.json           # workspaces: ["server", "client"]
+gsd-sample/                    # monorepo root
+├── package.json               # workspaces: ["server", "client"]
 ├── bun.lock
 ├── server/
 │   ├── package.json
 │   ├── tsconfig.json
-│   ├── drizzle.config.ts
-│   ├── drizzle/           # generated migration files
+│   ├── drizzle.config.ts      # drizzle-kit 設定
+│   ├── drizzle/               # generated migration SQL files
 │   ├── data/
-│   │   └── app.db         # SQLite database (sessions + app data)
+│   │   └── app.db             # SQLite database（sessions + app data）
 │   └── src/
-│       ├── index.ts       # Bun.serve entry point
-│       ├── app.ts         # Hono app + middleware registration
+│       ├── index.ts           # Bun.serve エントリポイント
+│       ├── app.ts             # Hono app + ミドルウェア登録
 │       ├── db/
-│       │   ├── client.ts  # bun:sqlite + Drizzle instance
-│       │   └── schema.ts  # Drizzle table definitions
+│       │   ├── client.ts      # bun:sqlite + Drizzle インスタンス
+│       │   ├── schema.ts      # Drizzle テーブル定義
+│       │   └── migrate.ts     # マイグレーション実行スクリプト
 │       ├── middleware/
-│       │   ├── csrf.ts    # Synchronizer Token middleware
-│       │   └── session.ts # session configuration
+│       │   ├── cors.ts        # CORS 設定
+│       │   ├── session.ts     # hono-sessions 設定
+│       │   └── csrf.ts        # Synchronizer Token CSRF ミドルウェア
 │       ├── routes/
-│       │   └── index.ts   # route aggregator
-│       ├── services/      # ビジネスロジック層
-│       └── repositories/  # DB操作層
-└── client/
-    ├── package.json
-    └── ...                # Vite + React (Phase 4)
+│       │   └── index.ts       # ルート集約（Phase 2+ で充実）
+│       ├── services/          # ビジネスロジック層（Phase 2+）
+│       └── repositories/      # DB アクセス層（Phase 2+）
+└── client/                    # Phase 4+
+    └── package.json
 ```
 
-### Pattern 1: Bun SQLite + Drizzle 初期化
+### Pattern 1: Bun SQLite + WAL モード + Drizzle 初期化
 
-**What:** WALモード有効化後にDrizzleインスタンスを生成し、アプリ全体で共有する
+**What:** WAL モード有効化後に Drizzle インスタンスを生成し、アプリ全体で共有する
 **When to use:** サーバー起動時に一度だけ実行
 
 ```typescript
-// Source: https://orm.drizzle.team/docs/connect-bun-sqlite
+// Source: https://bun.com/docs/runtime/sqlite + https://orm.drizzle.team/docs/connect-bun-sqlite
 // server/src/db/client.ts
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { Database } from 'bun:sqlite';
+import { Database, constants } from 'bun:sqlite';
 import * as schema from './schema';
 
-const sqlite = new Database('./data/app.db', { create: true });
+export const sqlite = new Database('./data/app.db', {
+  create: true,
+});
 
-// WALモード + パフォーマンスpragma（Claude's Discretion: WAL詳細）
+// WAL モードで並行読み取り性能向上（読み込みを書き込みがブロックしない）
 sqlite.run('PRAGMA journal_mode = WAL;');
-sqlite.run('PRAGMA synchronous = NORMAL;');
+// WAL ファイルが macOS でアプリ終了後も残留しないよう設定
+sqlite.fileControl(constants.SQLITE_FCNTL_PERSIST_WAL, 0);
+// 外部キー制約を有効化（SQLite はデフォルト無効）
 sqlite.run('PRAGMA foreign_keys = ON;');
+// WAL モード用の推奨同期設定（データ安全性とパフォーマンスのバランス）
+sqlite.run('PRAGMA synchronous = NORMAL;');
 
 export const db = drizzle({ client: sqlite, schema });
-export { sqlite };
 ```
 
-### Pattern 2: Drizzle スキーマ定義（SQLite）
+### Pattern 2: Drizzle スキーマ定義（全テーブル）
 
-**What:** 型安全なスキーマをTypeScriptで定義し、drizzle-kitでマイグレーション生成
-**When to use:** すべてのテーブル定義
+**What:** Phase 1 で確立するすべてのテーブル定義（Drizzle の型安全スキーマ）
+**When to use:** `server/src/db/schema.ts` に集約
 
 ```typescript
-// Source: https://orm.drizzle.team/docs/connect-bun-sqlite
+// Source: https://orm.drizzle.team/docs/column-types/sqlite
 // server/src/db/schema.ts
 import { sqliteTable, integer, text } from 'drizzle-orm/sqlite-core';
 
+// ユーザーテーブル（Phase 2 で insert/query を使用）
 export const users = sqliteTable('users', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  username: text('username').notNull().unique(),
+  id:           integer('id').primaryKey({ autoIncrement: true }),
+  username:     text('username').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+  createdAt:    integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt:    integer('updated_at', { mode: 'timestamp' }).notNull(),
 });
 
+// カテゴリテーブル（ユーザーごと管理。色・アイコンあり）
 export const categories = sqliteTable('categories', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  userId: integer('user_id').notNull().references(() => users.id),
-  name: text('name').notNull(),
-  color: text('color'),   // #RRGGBB形式
-  icon: text('icon'),     // アイコン識別子
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  userId:    integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name:      text('name').notNull(),
+  color:     text('color'),    // 例: '#FF5733'（任意）
+  icon:      text('icon'),     // 例: 'work', 'home'（任意）
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 });
 
+// Todo テーブル（Phase 3 で CRUD 実装）
 export const todos = sqliteTable('todos', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  userId: integer('user_id').notNull().references(() => users.id),
-  categoryId: integer('category_id').references(() => categories.id),
-  title: text('title').notNull(),
+  id:          integer('id').primaryKey({ autoIncrement: true }),
+  userId:      integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  categoryId:  integer('category_id').references(() => categories.id, { onDelete: 'set null' }),
+  title:       text('title').notNull(),
   description: text('description'),
-  dueAt: integer('due_at', { mode: 'timestamp' }),
-  priority: text('priority', { enum: ['low', 'medium', 'high'] }).notNull().default('medium'),
-  completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
+  dueAt:       integer('due_at', { mode: 'timestamp' }),
+  priority:    text('priority', { enum: ['low', 'medium', 'high'] }).notNull().default('medium'),
+  completed:   integer('completed', { mode: 'boolean' }).notNull().default(false),
   completedAt: integer('completed_at', { mode: 'timestamp' }),
-  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+  createdAt:   integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt:   integer('updated_at', { mode: 'timestamp' }).notNull(),
 });
+
+// 型エクスポート（サービス層での型安全）
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+export type Todo = typeof todos.$inferSelect;
+export type NewTodo = typeof todos.$inferInsert;
+export type Category = typeof categories.$inferSelect;
 ```
+
+> **Note on sessions table:** BunSqliteStore は自動的に `sessions` テーブルを作成する。Drizzle スキーマに手動定義は不要。同一 SQLite ファイルに共存することを確認済み。
 
 ### Pattern 3: hono-sessions + BunSqliteStore 設定
 
-**What:** SQLite永続セッション・1時間有効期限・Cookie属性を設定する
-**When to use:** Honoアプリのセットアップ時
+**What:** SQLite 永続セッション・1 時間有効期限・Cookie セキュリティ属性の設定
+**When to use:** Hono アプリのミドルウェア設定時
 
 ```typescript
-// Source: https://github.com/jcs224/hono_sessions (README)
+// Source: https://github.com/jcs224/hono_sessions
 // server/src/middleware/session.ts
-import { sessionMiddleware, CookieStore, Session } from 'hono-sessions';
+import { sessionMiddleware } from 'hono-sessions';
 import { BunSqliteStore } from 'hono-sessions/bun-sqlite-store';
 import { sqlite } from '../db/client';
 
+// BunSqliteStore は Drizzle と同一の SQLite インスタンスを共有できる
 const store = new BunSqliteStore(sqlite);
 
 export const sessionConfig = sessionMiddleware({
   store,
-  encryptionKey: process.env.SESSION_ENCRYPTION_KEY!, // 32文字以上
+  encryptionKey: process.env.SESSION_ENCRYPTION_KEY!, // 必須: 32文字以上のランダム文字列
   expireAfterSeconds: 3600, // 1時間
-  autoExtendExpiration: false, // 手動でスライド延長ロジックを制御する
+  autoExtendExpiration: false, // カスタムスライド延長ロジックを使うため無効
+  sessionCookieName: 'session',
   cookieOptions: {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'Lax',
-    path: '/',
+    httpOnly: true,                                         // AUTH-07: XSS からセッション ID を保護
+    secure: process.env.NODE_ENV === 'production',          // AUTH-07: HTTPS 必須（開発時は false）
+    sameSite: 'Lax',                                        // AUTH-07: 別オリジン構成のため Lax
+    path: '/',                                              // hono-sessions が要求
   },
 });
 ```
 
-**注意:** `autoExtendExpiration: false`にし、後述のスライド延長ミドルウェアで「残り30分未満」条件を確認する。
+### Pattern 4: スライド延長ミドルウェア（残り 30 分以下で延長）
 
-### Pattern 4: スライド延長ロジック
-
-**What:** 残り半分（30分）を切った時点でのみセッションを延長する
-**When to use:** すべての認証済みリクエストに適用
+**What:** 認証済みリクエストで、セッション残り時間が 30 分未満になったときのみ 1 時間延長する
+**When to use:** session ミドルウェアの直後、CSRF ミドルウェアの前に適用
 
 ```typescript
-// server/src/middleware/session.ts （スライド延長部分）
-// ※ hono-sessionsのセッション内部データ構造に依存するため検証が必要（LOW信頼度）
+// server/src/middleware/session.ts（スライド延長部分）
+// LOW 信頼度: session.touch() の動作は Wave 0 で実機検証が必要
+import { createMiddleware } from 'hono/factory';
+
+const SESSION_DURATION_MS = 3600 * 1000;     // 1時間
+const EXTEND_THRESHOLD_MS = 30 * 60 * 1000;  // 30分
+
 export const slidingSessionMiddleware = createMiddleware(async (c, next) => {
   await next();
+
   const session = c.get('session');
   if (!session) return;
 
   const userId = session.get('userId');
   if (!userId) return; // 未認証リクエストはスキップ
 
-  // セッション内に次回延長タイムスタンプを保存する方式
-  const extendAfter = session.get('extendAfter') as number | undefined;
+  // セッション内に「次回延長タイミング」タイムスタンプを保存する方式
+  // （hono-sessions の内部有効期限は直接読み取れないため自前管理）
+  const extendAfter = session.get('_extendAfter') as number | undefined;
   const now = Date.now();
+
   if (!extendAfter || now >= extendAfter) {
-    // 30分後を次回延長タイミングとして設定
-    session.set('extendAfter', now + 30 * 60 * 1000);
-    session.touch(); // 有効期限を1時間リセット
+    // 30 分後を次回延長タイミングとして設定（次の 30 分は延長しない）
+    session.set('_extendAfter', now + EXTEND_THRESHOLD_MS);
+    // Cookie の有効期限を 1 時間リセット
+    session.touch(); // ← Wave 0 で動作確認必須
   }
 });
 ```
 
-### Pattern 5: CSRFトークン（Synchronizer Token Pattern）カスタムミドルウェア
+### Pattern 5: CSRF Synchronizer Token Pattern カスタムミドルウェア
 
-**What:** セッションにCSRFトークンを格納し、state-changingリクエストで検証する
-**When to use:** POST/PUT/PATCH/DELETEすべてに適用
+**What:** セッションに CSRF トークンを格納し、state-changing リクエストで `X-CSRF-Token` ヘッダーを照合する
+**When to use:** POST/PUT/PATCH/DELETE に適用（session ミドルウェアの後に登録）
 
 ```typescript
+// Source: OWASP CSRF Prevention Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
 // server/src/middleware/csrf.ts
 import { createMiddleware } from 'hono/factory';
 import { HTTPException } from 'hono/http-exception';
 
-const UNSAFE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
+const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 export const csrfMiddleware = createMiddleware(async (c, next) => {
   const session = c.get('session');
   if (!session) return next();
 
-  // CSRFトークンがセッションになければ生成
+  // セッションに CSRF トークンがなければ生成（crypto.randomUUID はブラウザ・Bun で利用可能）
   if (!session.get('csrfToken')) {
-    const token = crypto.randomUUID();
-    session.set('csrfToken', token);
+    session.set('csrfToken', crypto.randomUUID());
   }
 
-  // state-changingリクエストのみ検証
-  if (UNSAFE_METHODS.includes(c.req.method)) {
-    const requestToken =
-      c.req.header('X-CSRF-Token') ?? (await c.req.parseBody())['_csrf'];
-    const sessionToken = session.get('csrfToken');
+  // state-changing リクエストのみ検証
+  if (UNSAFE_METHODS.has(c.req.method)) {
+    const requestToken = c.req.header('X-CSRF-Token');
+    const sessionToken = session.get('csrfToken') as string;
 
     if (!requestToken || requestToken !== sessionToken) {
-      throw new HTTPException(403, { message: 'Invalid CSRF token' });
+      throw new HTTPException(403, {
+        message: 'Invalid CSRF token',
+        res: c.json({ error: { code: 'FORBIDDEN', message: 'Invalid CSRF token' } }, 403),
+      });
     }
   }
 
   return next();
 });
-
-// CSRFトークンをクライアントに返すヘルパー
-export const getCsrfToken = (c: any) => c.get('session').get('csrfToken');
 ```
 
-### Pattern 6: セッションID再生成（セッション固定攻撃防止）
+**フロントエンド側の実装（Phase 4 参照）:**
+1. GET リクエストのレスポンスヘッダーから `X-CSRF-Token` を読み取る（CORS で `exposeHeaders` に指定）
+2. state-changing リクエストの `X-CSRF-Token` ヘッダーに設定して送信
+3. 専用エンドポイント `GET /api/v1/csrf-token` でトークンを配布することも可能
 
-**What:** ログイン成功時に旧セッションを削除し新しいセッションIDを発行する
-**When to use:** ログイン認証成功後、ユーザーIDをセッションに書き込む前
+### Pattern 6: セッション ID 再生成（セッション固定攻撃防止）
+
+**What:** ログイン成功後にセッション ID を新しい値に変更し、ログイン前のセッション ID を無効化する
+**When to use:** 認証成功直後（Phase 2 の login ルートで呼び出す）
 
 ```typescript
-// server/src/services/auth.service.ts (ログイン処理内)
-// 注意: hono-sessionsのregenerate APIは未確認のため、以下は推奨ワークアラウンド（LOW信頼度）
-// 実装前にhono-sessions v0.8.1のAPIを必ず確認すること
+// Source: https://github.com/jcs224/hono_sessions — rotateSessionKey() の言及あり
+// Phase 2 の login ルート内での使用例（AUTH-06）
+app.post('/api/v1/auth/login', async (c) => {
+  // ... 認証処理（パスワード検証など）...
 
-// アプローチ: 既存セッションデータをクリアして新しいセッションとして扱う
-// hono-sessionsに session.deleteSession() または session.regenerate() が存在する場合はそれを使用
-// 存在しない場合:
-async function regenerateSession(session: any, store: BunSqliteStore, userId: number) {
-  // 1. セッションの全データを削除
-  const keys = Object.keys(session._data || {});
-  keys.forEach(k => session.forget(k));
+  const session = c.get('session');
 
-  // 2. 新しいCSRFトークンを生成（古いトークンを無効化）
+  // セッション固定攻撃防止: ログイン前のセッション ID を無効化して新規発行
+  // BunSqliteStore 使用時のみ有効（CookieStore では機能しない）
+  // MEDIUM 信頼度: Wave 0 でメソッド存在とシグネチャを型定義で確認すること
+  await session.rotateSessionKey();
+
+  // 新しいセッション ID でユーザー情報を設定
+  session.set('userId', user.id);
+  session.set('loginAt', Date.now());
+  // スライド延長タイムスタンプもリセット
+  session.set('_extendAfter', Date.now() + 30 * 60 * 1000);
+  // CSRF トークンも再生成（ログイン前のトークンを無効化）
   session.set('csrfToken', crypto.randomUUID());
 
-  // 3. ユーザーIDを設定（これが「新セッション」の開始）
-  session.set('userId', userId);
-  session.set('loginAt', Date.now());
-}
+  return c.json({ message: 'Login successful' });
+});
 ```
 
-**重要:** この実装はhono-sessionsの内部APIに依存する可能性がある。Wave 0でhono-sessions v0.8.1のソースを確認し、`deleteSession()`や`regenerate()`が存在する場合はそちらを使用すること。
+### Pattern 7: CORS 設定（別オリジン構成）
 
-### Pattern 7: Hono CORS設定（別オリジン構成）
-
-**What:** フロントエンド(Vite)とバックエンド(Hono)が別ポートで動作する際のCORS設定
-**When to use:** app.ts のミドルウェア設定
+**What:** Vite dev server（ポート 5173）と Hono API（ポート 3000）が別オリジンの場合の設定
+**When to use:** すべてのミドルウェアより前に適用
 
 ```typescript
 // Source: https://hono.dev/docs/middleware/builtin/cors
-// server/src/app.ts
-import { Hono } from 'hono';
+// server/src/middleware/cors.ts
 import { cors } from 'hono/cors';
 
-const app = new Hono();
-
-app.use('/api/*', cors({
+export const corsConfig = cors({
+  // Claude's Discretion: 具体的なオリジン（開発は Vite default port を想定）
   origin: process.env.NODE_ENV === 'production'
-    ? process.env.FRONTEND_URL!            // 本番: 明示的なオリジン
-    : ['http://localhost:5173'],           // 開発: Viteデフォルトポート（Claude's Discretion: 具体的なオリジン）
+    ? process.env.FRONTEND_URL!          // 本番: 環境変数で指定
+    : ['http://localhost:5173'],         // 開発: Vite デフォルトポート
   allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'X-CSRF-Token'],
-  credentials: true, // Cookie送受信に必須
+  exposeHeaders: ['X-CSRF-Token'],  // フロントエンドが CSRF トークンを読み取れるよう公開
+  credentials: true,                // Cookie 送受信に必須（origin: '*' とは組み合わせ不可）
   maxAge: 3600,
-}));
+});
 ```
 
-### Anti-Patterns to Avoid
-
-- **`autoExtendExpiration: true`のデフォルト使用:** 毎リクエスト延長になりスライドポリシー（残り30分）を実装できない。必ず`false`にして手動制御する。
-- **CookieStoreの使用:** サーバーサイドステートがないためセッションID再生成が機能しない。BunSqliteStoreを使用すること。
-- **HonoビルトインCSRFミドルウェア:** Originヘッダーベースでありユーザーが要求するSynchronizer Token Patternではない。カスタム実装が必要。
-- **セッション暗号化キーのハードコード:** `SESSION_ENCRYPTION_KEY`は必ず環境変数で管理。最低32文字。
-- **WALモードなしのSQLite:** 書き込み中に読み込みがブロックされる。必ずWALモードを有効化する。
-- **sessions テーブルを別ファイルにする:** 決定通り同一のSQLiteファイルに格納すること。
-
----
-
-## Don't Hand-Roll
-
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| セッションの暗号化・署名 | 独自暗号化 | hono-sessions (iron-webcrypto) | タイミング攻撃・鍵管理の複雑さ |
-| DBマイグレーション管理 | 独自マイグレーションスクリプト | drizzle-kit generate/migrate | スキーマdiff計算・競合検出 |
-| CSRFトークン生成 | Math.random() | crypto.randomUUID() | 暗号論的擬似乱数が必要 |
-| タイムスタンプ管理 | Date.now()の直接格納 | Drizzleの`{ mode: 'timestamp' }` | タイムゾーンバグ（UTC+Nで3時間ずれる等）を防ぐ |
-| パスワードハッシュ（Phase 2） | SHA-256等 | Bun.password.hash() (bcrypt) | ストレッチング、ソルト自動管理 |
-
-**Key insight:** セキュリティ関連のコードは「シンプルに見えて複雑」な実装が多い。既存ライブラリの使用が望ましい。
-
----
-
-## Common Pitfalls
-
-### Pitfall 1: セッションスライド延長の誤実装
-
-**What goes wrong:** `autoExtendExpiration: true`をそのまま使うと、毎リクエストで1時間にリセットされ「残り30分で延長」ポリシーが実現できない。
-**Why it happens:** ライブラリのデフォルト動作とユーザー要件が異なる。
-**How to avoid:** `autoExtendExpiration: false`にして、セッション内に`extendAfter`タイムスタンプを保存し、手動で`session.touch()`を呼ぶ。
-**Warning signs:** テスト中にセッションが毎リクエストで延長されている場合。
-
-### Pitfall 2: CSRFトークン検証バイパス
-
-**What goes wrong:** Content-TypeヘッダーなしのリクエストでHonoビルトインCSRFが回避される（CVE-2024-48913）。
-**Why it happens:** HonoビルトインCSRFはContent-TypeとOriginヘッダーの組み合わせで判断するため、ヘッダーなしリクエストに脆弱。
-**How to avoid:** カスタムSynchronizer Token Pattern（セッションにトークン格納 + リクエストヘッダーで検証）を使用する。
-**Warning signs:** curlで`-H "Content-Type:" `なしのPOSTが通過する場合。
-
-### Pitfall 3: SameSite=Strict では別オリジンCookieが送信されない
-
-**What goes wrong:** フロントエンドとAPIが別ポート（別オリジン）の場合、`SameSite=Strict`だとフロントエンドからCookieが送信されない。
-**Why it happens:** Strictは同一サイトリクエストのみCookieを送る。`localhost:5173`から`localhost:3000`は別オリジン扱い。
-**How to avoid:** `SameSite=Lax`を使用する（ユーザーの決定通り）。
-**Warning signs:** ログイン後のAPIリクエストで`401 Unauthorized`が返り続ける場合。
-
-### Pitfall 4: セッション暗号化キーが短すぎる / 未設定
-
-**What goes wrong:** `encryptionKey`が32文字未満 or 未設定だとhono-sessionsが起動時エラーまたはセキュリティ低下。
-**Why it happens:** iron-webcryptoが要求する最低鍵長を満たさない。
-**How to avoid:** `openssl rand -base64 32`等で生成した64文字以上のランダム文字列を`.env`に設定。
-**Warning signs:** サーバー起動時のエラーメッセージ。
-
-### Pitfall 5: タイムゾーンによるセッション有効期限バグ
-
-**What goes wrong:** UTCを明示しないとタイムゾーンオフセット分ずれてセッション有効期限が誤動作する（UTC+9環境では9時間ずれる可能性）。
-**Why it happens:** `new Date().getTime()`はUTCだが、比較ロジックで文字列変換を挟むと環境依存になる。
-**How to avoid:** `Date.now()`（UTCミリ秒）のみを使用し、文字列への変換を避ける。Drizzleの`{ mode: 'timestamp' }`は`Date`オブジェクトで扱いUTCが保証される。
-**Warning signs:** セッションが予想より早く/遅く切れる場合。
-
-### Pitfall 6: hono-sessionsのセッションID再生成API未確認
-
-**What goes wrong:** `hono-sessions v0.8.1`に明示的な`regenerate()`が存在しない場合、ログイン時のセッション固定攻撃防止（AUTH-06）が正しく実装できない。
-**Why it happens:** 公式ドキュメントでregenerate APIの確認ができていない（LOW信頼度）。
-**How to avoid:** Wave 0でhono-sessions v0.8.1のソースコード（`node_modules/hono-sessions`）を確認し、APIが存在するかチェックする。存在しない場合は手動でセッションデータクリア + 新規セッション作成を実装する。
-**Warning signs:** ログイン前のセッションIDとログイン後のセッションIDが同じ場合（curlのSet-Cookieヘッダーで確認）。
-
----
-
-## Code Examples
-
-Verified patterns from official sources:
-
-### drizzle.config.ts（マイグレーション設定）
+### Pattern 8: drizzle.config.ts
 
 ```typescript
-// Source: https://orm.drizzle.team/docs/connect-bun-sqlite
+// Source: https://orm.drizzle.team/docs/drizzle-config-file
+// server/drizzle.config.ts
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
@@ -452,54 +411,165 @@ export default defineConfig({
   dbCredentials: {
     url: './data/app.db',
   },
+  verbose: true,
 });
 ```
 
 ```bash
-# マイグレーション生成（スキーマ変更後）
+# マイグレーション生成（schema.ts 変更後）
 bunx drizzle-kit generate
 
 # マイグレーション実行
 bunx drizzle-kit migrate
+
+# スキーマ確認（開発時）
+bunx drizzle-kit studio
 ```
 
-### Honoアプリ エントリーポイント
+### Pattern 9: Hono アプリ ミドルウェア適用順序
 
-```typescript
-// Source: https://hono.dev/docs/ (構成パターン)
-// server/src/index.ts
-import app from './app';
-
-const server = Bun.serve({
-  port: process.env.PORT ?? 3000,
-  fetch: app.fetch,
-});
-
-console.log(`Server running on port ${server.port}`);
-```
-
-### Hono CORS + Session ミドルウェア登録順序
+**What:** CORS → Session → Sliding-expiry → CSRF の順序が重要
+**When to use:** `server/src/app.ts`
 
 ```typescript
 // server/src/app.ts
-// 重要: CORSはセッションより先に登録すること（preflight対応）
 import { Hono } from 'hono';
-import { cors } from 'hono/cors';
-import { sessionConfig } from './middleware/session';
+import { corsConfig } from './middleware/cors';
+import { sessionConfig, slidingSessionMiddleware } from './middleware/session';
 import { csrfMiddleware } from './middleware/csrf';
 
 const app = new Hono();
 
-// 1. CORS（最初に登録 - preflightリクエスト対応）
-app.use('/api/*', cors({ ... }));
+// 1. CORS（最初: preflight OPTIONS リクエストを処理するため）
+app.use('/api/*', corsConfig);
 
-// 2. セッション
+// 2. セッション（CSRF より先: CSRF はセッションからトークンを読むため）
 app.use('/api/*', sessionConfig);
 
-// 3. CSRF（セッションの後に登録 - セッションからトークンを読むため）
+// 3. スライド延長（セッション確立後: ユーザーが認証済みかを確認するため）
+app.use('/api/*', slidingSessionMiddleware);
+
+// 4. CSRF（セッション確立後: セッションからトークンを読む）
 app.use('/api/*', csrfMiddleware);
 
+// 5. ルート（Phase 2+ で充実）
+// app.route('/api/v1', routes);
+
 export default app;
+```
+
+### Pattern 10: Bun エントリポイント
+
+```typescript
+// server/src/index.ts
+import app from './app';
+
+export default {
+  port: Number(process.env.PORT) || 3000,
+  fetch: app.fetch,
+};
+```
+
+### Anti-Patterns to Avoid
+
+- **`autoExtendExpiration: true` をそのまま使用:** 毎リクエストで 1 時間にリセットされ「残り 30 分で延長」ポリシーが実現できない。`false` にしてカスタムロジックを実装すること。
+- **CookieStore でセッション永続化:** サーバーサイドにステートがないため `rotateSessionKey()` が無効。BunSqliteStore を必ず使用する。
+- **Hono 組み込み `csrf()` を Synchronizer Token Pattern として使用:** Origin ヘッダーチェック方式であり要件不適合。
+- **`origin: '*'` と `credentials: true` の組み合わせ:** ブラウザが拒否する。明示的なオリジン URL を指定する。
+- **セッション暗号化キーのハードコード:** `SESSION_ENCRYPTION_KEY` は必ず環境変数で管理。最低 32 文字のランダム文字列。
+- **同一 SQLite インスタンスへの並行クエリ（Bun 1.2.0 の問題）:** Bun 1.2.0 で並行ステートメント実行の既知問題あり。最新 Bun バージョンを使用し、問題が発生した場合は Sessions 用に別インスタンスを検討する。
+
+---
+
+## Don't Hand-Roll
+
+| Problem | Don't Build | Use Instead | Why |
+|---------|-------------|-------------|-----|
+| セッション暗号化 / 署名 | 独自暗号化実装 | hono-sessions (iron-webcrypto 内蔵) | タイミング攻撃対策など実装の罠が多い |
+| DB マイグレーション追跡 | マイグレーション状態テーブル自前実装 | drizzle-kit generate + migrate | drizzle が `__drizzle_migrations` テーブルで自動管理 |
+| CSRF トークン生成 | `Math.random()` ベース | `crypto.randomUUID()` (Bun / Web 標準) | Math.random() は暗号的に安全でない |
+| タイムスタンプ管理 | `Date.now()` を文字列変換して格納 | Drizzle `{ mode: 'timestamp' }` | タイムゾーン依存バグを防ぐ（UTC 保証）|
+| パスワードハッシュ（Phase 2） | SHA-256 等 | `Bun.password.hash()` (bcrypt) | ストレッチング・ソルト自動管理 |
+
+**Key insight:** セキュリティ関連コードは「シンプルに見えて複雑」な実装が多い。既存ライブラリで確立されたパターンを使い、カスタマイズが必要な部分（CSRF トークン方式、スライド延長ロジック）のみ自作する。
+
+---
+
+## Common Pitfalls
+
+### Pitfall 1: `autoExtendExpiration` の誤解
+
+**What goes wrong:** `autoExtendExpiration: true` のまま使うと、毎リクエストでセッション有効期限が 1 時間にリセットされ「残り 30 分を切ったら延長」ポリシーが実現できない。
+**Why it happens:** ライブラリのデフォルト動作（絶対延長）とユーザー要件（条件付き延長）の不一致。
+**How to avoid:** `autoExtendExpiration: false` に設定し、セッション内に `_extendAfter` タイムスタンプを保存して手動制御する。
+**Warning signs:** テスト中にすべてのリクエストで Set-Cookie の有効期限が更新される。
+
+### Pitfall 2: Hono 組み込み CSRF と Synchronizer Token Pattern の混同
+
+**What goes wrong:** `import { csrf } from 'hono/csrf'` を使えば Synchronizer Token Pattern が実装できると思う。
+**Why it happens:** 「CSRF ミドルウェア」と名付けられているが、実装が Origin ヘッダーチェック方式。
+**How to avoid:** カスタム CSRF ミドルウェア（Pattern 5）を実装する。Hono の `csrf()` は追加で重ねても良いが、要件の「Synchronizer Token Pattern」は満たさない。
+**Warning signs:** `X-CSRF-Token` ヘッダーなしの POST リクエストが 200 を返す。
+
+### Pitfall 3: CookieStore でのセッション再生成の無効
+
+**What goes wrong:** CookieStore 使用時に `session.rotateSessionKey()` を呼んでも何も起きない。
+**Why it happens:** CookieStore はサーバーサイドにセッションデータを持たないため、ID 再生成の概念がない。
+**How to avoid:** BunSqliteStore（サーバーサイドストア）を使用すること。AUTH-06 の要件はサーバーサイドストア前提。
+**Warning signs:** ログイン前後で Set-Cookie の値（セッション ID）が同じ。
+
+### Pitfall 4: 別オリジン構成での Cookie 送受信失敗
+
+**What goes wrong:** フロントエンド（localhost:5173）から API（localhost:3000）を呼ぶとき、セッション Cookie が送信されない / ログイン状態が維持されない。
+**Why it happens:** CORS の `credentials: true` 設定と、クライアント側の `fetch(..., { credentials: 'include' })` の両方が必要。`origin: '*'` と `credentials: true` の組み合わせはブラウザが拒否する。
+**How to avoid:** CORS の `origin` に明示的なオリジン URL を指定し（`'*'` 不可）、`credentials: true` を設定。フロントエンド側も `{ credentials: 'include' }` を必ず設定する。
+**Warning signs:** DevTools の Network タブでリクエストに Cookie が含まれない / Preflight が 4xx を返す。
+
+### Pitfall 5: セッション暗号化キーの長さ不足
+
+**What goes wrong:** `encryptionKey` が 32 文字未満だとエラーまたはセキュリティ低下。
+**Why it happens:** hono-sessions が内部で使用する iron-webcrypto の最低鍵長要件。
+**How to avoid:** `openssl rand -base64 32` 等で 64 文字以上のランダム文字列を生成し `.env` に設定。
+**Warning signs:** サーバー起動時のエラーメッセージ。
+
+### Pitfall 6: SQLite WAL ファイル残留（macOS）
+
+**What goes wrong:** DB クローズ後も `app.db-wal` ファイルが残り、次回起動時に問題が起きる場合がある。
+**Why it happens:** macOS のシステム SQLite の設定で WAL ファイルがデフォルト永続化される。
+**How to avoid:** `sqlite.fileControl(constants.SQLITE_FCNTL_PERSIST_WAL, 0)` を DB 接続直後に呼ぶ（Pattern 1 参照）。
+**Warning signs:** `data/app.db-wal` ファイルが残留する。
+
+### Pitfall 7: 外部キー制約の未有効化
+
+**What goes wrong:** SQLite はデフォルトで外部キー制約が無効のため、`userId` が存在しないユーザー ID でも Todo を作成できてしまう。
+**Why it happens:** SQLite の後方互換設計。
+**How to avoid:** 接続後すぐに `PRAGMA foreign_keys = ON;` を実行する（Pattern 1 参照）。
+**Warning signs:** 存在しないユーザー ID で Todo が作成できてしまう。
+
+---
+
+## Code Examples
+
+Verified patterns from official sources:
+
+### マイグレーション実行スクリプト
+
+```typescript
+// Source: https://bun.com/docs/guides/ecosystem/drizzle
+// server/src/db/migrate.ts
+import { migrate } from 'drizzle-orm/bun-sqlite/migrator';
+import { drizzle } from 'drizzle-orm/bun-sqlite';
+import { Database } from 'bun:sqlite';
+
+const sqlite = new Database('./data/app.db', { create: true });
+sqlite.run('PRAGMA journal_mode = WAL;');
+sqlite.run('PRAGMA foreign_keys = ON;');
+
+const db = drizzle({ client: sqlite });
+migrate(db, { migrationsFolder: './drizzle' });
+
+console.log('Migrations applied successfully');
+sqlite.close();
 ```
 
 ### Bun workspaces 設定
@@ -511,9 +581,29 @@ export default app;
   "name": "todo-app",
   "workspaces": ["server", "client"],
   "scripts": {
-    "dev:server": "cd server && bun run dev",
-    "dev:client": "cd client && bun run dev"
+    "dev:server": "cd server && bun run --hot src/index.ts",
+    "dev:client": "cd client && bun run dev",
+    "migrate": "cd server && bun run src/db/migrate.ts"
   }
+}
+```
+
+### テスト用インメモリ DB セットアップ（Wave 0 ギャップ）
+
+```typescript
+// server/tests/helpers/db.ts
+// テスト用: ディスクに書き込まない（:memory:）
+import { drizzle } from 'drizzle-orm/bun-sqlite';
+import { Database } from 'bun:sqlite';
+import { migrate } from 'drizzle-orm/bun-sqlite/migrator';
+import * as schema from '../../src/db/schema';
+
+export function createTestDb() {
+  const sqlite = new Database(':memory:');
+  sqlite.run('PRAGMA foreign_keys = ON;');
+  const db = drizzle({ client: sqlite, schema });
+  migrate(db, { migrationsFolder: './drizzle' });
+  return { db, sqlite };
 }
 ```
 
@@ -523,75 +613,78 @@ export default app;
 
 | Old Approach | Current Approach | When Changed | Impact |
 |--------------|------------------|--------------|--------|
-| better-sqlite3 + Node.js | bun:sqlite (built-in) | Bun 1.0 (2023) | 3-6x高速、インストール不要 |
-| express + express-session | Hono + hono-sessions | 2023-2024 | Web Standards準拠、Edge対応 |
-| drizzle-kit v2 | drizzle-kit v3 (移行中) | 2024 | migrationフォルダ構造変更 |
-| drizzle-orm@stable (0.x) | drizzle-orm@beta (v1.0.0-beta.2) | 2025-02 | betaは本プロジェクトでは使用しない |
+| better-sqlite3 + Node.js | bun:sqlite (built-in) | Bun 1.0 (2023) | 3-6x 高速、インストール不要 |
+| express + express-session | Hono + hono-sessions | 2023-2024 | Web Standards 準拠、Edge 対応 |
+| drizzle-orm@beta (v1.0.0-beta.2) | drizzle-orm stable (0.45.1) | 現在 | beta は API 変更中のため本プロジェクトでは stable を使用 |
+| JWT ステートレス認証 | サーバーサイドセッション（今回の選択） | — | セッション即座無効化が可能 |
 
 **Deprecated/outdated:**
-- `drizzle-kit push`: 本番環境での直接スキーマ変更 — 学習環境でもgenerate/migrateフローを使うこと（決定事項）
-- Hono built-in csrf middleware for Synchronizer Token Pattern: ヘッダーベースのため要件不適合
+- `drizzle-kit push` を本番環境で使用: スキーマ直接適用のため、`generate + migrate` ワークフローを必ず使用すること（決定事項）
+- Hono 組み込み `csrf()` を Synchronizer Token Pattern として使用: Origin チェック方式のため要件不適合
 
 ---
 
 ## Open Questions
 
-1. **hono-sessions v0.8.1 の session regenerate API**
-   - What we know: セッション固定攻撃防止にはログイン時のセッションID再生成が必要（AUTH-06）
-   - What's unclear: `hono-sessions`に`regenerate()`または等価のAPIが存在するか確認できていない
-   - Recommendation: Wave 0のタスクとしてインストール後に`node_modules/hono-sessions`のソースを確認。存在しない場合は手動クリア方式を採用する。
+1. **hono-sessions v0.8.1 の `session.rotateSessionKey()` の正確なシグネチャ**
+   - What we know: 複数のソースで `rotateSessionKey` の言及があり、BunSqliteStore 使用時に機能することが確認されている
+   - What's unclear: メソッドが非同期（`await` が必要か）かどうか、正確なメソッド名（タイポリスクあり）
+   - Recommendation: `bun add hono-sessions` 後に `node_modules/hono-sessions/dist/` の型定義ファイルでシグネチャを確認すること
 
-2. **スライド延長の実装詳細**
-   - What we know: `autoExtendExpiration: true`は毎リクエスト延長（要件と不一致）、`touch()`で手動延長可能
-   - What's unclear: hono-sessionsがセッションの残り有効期限を内部から取得するAPIを持つか
-   - Recommendation: セッション内に`extendAfter`タイムスタンプを自前で保存し、それを基準に延長判断する。
+2. **`session.touch()` の Cookie 有効期限更新の挙動**
+   - What we know: `touch()` メソッドはドキュメントに記載あり、有効期限を手動更新できる
+   - What's unclear: `autoExtendExpiration: false` のとき、`touch()` が Set-Cookie ヘッダー（Max-Age）も更新するかどうか
+   - Recommendation: Wave 0 で実際のリクエストのレスポンスヘッダーを確認して検証する
 
-3. **BunSqliteStore と Drizzle db の SQLite インスタンス共有**
-   - What we know: BunSqliteStoreは`bun:sqlite`の`Database`インスタンスを受け取る。Drizzleも同じインスタンスを使える。
-   - What's unclear: 同一インスタンスを共有した場合のWAL設定との相互作用
-   - Recommendation: 1つの`Database`インスタンスを`db/client.ts`で作成し、BunSqliteStoreとDrizzleの両方に渡す方式を採用。
+3. **BunSqliteStore と Drizzle による同一 SQLite インスタンス共有の並行安全性**
+   - What we know: Bun 1.2.0 で並行クエリ実行の既知問題がある（GitHub Issue 追跡中）
+   - What's unclear: WAL モード下で同一 Database インスタンスを複数ハンドラーから共有した場合の挙動
+   - Recommendation: 初期実装後に `bun test` で並行リクエストのストレステストを実施。問題が出れば Sessions 用に別 Database インスタンスを使用する（同一 `.db` ファイルでも別インスタンスは可能）
 
 ---
 
 ## Validation Architecture
 
+`workflow.nyquist_validation: true` のため、テスト戦略を定義する。
+
 ### Test Framework
 
 | Property | Value |
 |----------|-------|
-| Framework | Bun built-in test runner (bun:test) |
-| Config file | none — see Wave 0 |
+| Framework | Bun 組み込みテストランナー (`bun:test`) |
+| Config file | なし — `bun test` で自動検出（`*.test.ts` / `*.spec.ts`）|
 | Quick run command | `cd server && bun test --timeout 5000` |
 | Full suite command | `cd server && bun test` |
 
-**Note:** Bunにはテストランナーが組み込まれているため追加インストール不要。`import { test, expect, describe, beforeEach } from 'bun:test'`で使用可能。
+> **Note:** Bun にはテストランナーが組み込まれているため追加インストール不要。`import { test, expect, describe, beforeEach } from 'bun:test'` で使用可能。
 
 ### Phase Requirements → Test Map
 
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |--------|----------|-----------|-------------------|-------------|
-| AUTH-04 | 1時間でセッション期限切れ | unit | `bun test tests/session.test.ts` | Wave 0 |
-| AUTH-04 | 残り30分で自動延長される | unit | `bun test tests/session.test.ts` | Wave 0 |
-| AUTH-05 | POST/PUT/PATCH/DELETEにCSRFトークンが必要 | integration | `bun test tests/csrf.test.ts` | Wave 0 |
-| AUTH-05 | GET/HEADはCSRFトークン不要 | integration | `bun test tests/csrf.test.ts` | Wave 0 |
-| AUTH-06 | ログイン前後でセッションIDが変わる | integration | `bun test tests/auth-security.test.ts` | Wave 0 |
-| AUTH-07 | レスポンスにSet-Cookie: HttpOnly; Secure; SameSite=Lax | integration | `bun test tests/cookie-attrs.test.ts` | Wave 0 |
+| AUTH-04 | セッションが expireAfterSeconds: 3600 で設定される | unit | `bun test server/tests/session.test.ts` | Wave 0 |
+| AUTH-04 | 残り 30 分以下でスライド延長される（`_extendAfter` ロジック） | unit | `bun test server/tests/session.test.ts` | Wave 0 |
+| AUTH-05 | POST/PUT/PATCH/DELETE に X-CSRF-Token なしで 403 を返す | integration | `bun test server/tests/csrf.test.ts` | Wave 0 |
+| AUTH-05 | 正しい X-CSRF-Token があれば通過する | integration | `bun test server/tests/csrf.test.ts` | Wave 0 |
+| AUTH-05 | GET/HEAD/OPTIONS は CSRF 検証をスキップする | integration | `bun test server/tests/csrf.test.ts` | Wave 0 |
+| AUTH-06 | ログイン前後でセッション ID（Cookie 値）が変わる | integration | `bun test server/tests/auth-security.test.ts` + curl 手動確認 | Wave 0 |
+| AUTH-07 | Set-Cookie に HttpOnly; Secure; SameSite=Lax が含まれる | integration | `bun test server/tests/cookie-attrs.test.ts` | Wave 0 |
 
-**Note:** AUTH-06はcurlでの確認が成功基準に含まれるため、integrationテスト + 手動curlコマンドの両方で検証する。
+**Note:** AUTH-06 の成功基準に「curlで確認できる」が含まれるため、integration テスト + 手動 curl コマンドの両方で検証する。
 
 ### Sampling Rate
 
 - **Per task commit:** `cd server && bun test --timeout 5000`
 - **Per wave merge:** `cd server && bun test`
-- **Phase gate:** Full suite green before `/gsd:verify-work`
+- **Phase gate:** フルスイートグリーン確認後に `/gsd:verify-work` を実行
 
 ### Wave 0 Gaps
 
-- [ ] `server/tests/session.test.ts` — AUTH-04カバー（有効期限・スライド延長）
-- [ ] `server/tests/csrf.test.ts` — AUTH-05カバー（CSRFトークン検証）
-- [ ] `server/tests/auth-security.test.ts` — AUTH-06カバー（セッションID再生成）
-- [ ] `server/tests/cookie-attrs.test.ts` — AUTH-07カバー（Cookie属性）
-- [ ] `server/tests/helpers/db.ts` — テスト用インメモリSQLite設定（`:memory:`使用）
+- [ ] `server/tests/session.test.ts` — AUTH-04（有効期限・スライド延長ロジック）
+- [ ] `server/tests/csrf.test.ts` — AUTH-05（CSRF トークン検証）
+- [ ] `server/tests/auth-security.test.ts` — AUTH-06（セッション ID 再生成）
+- [ ] `server/tests/cookie-attrs.test.ts` — AUTH-07（Cookie 属性確認）
+- [ ] `server/tests/helpers/db.ts` — テスト用インメモリ SQLite セットアップ（`:memory:` 使用）
 
 ---
 
@@ -599,34 +692,40 @@ export default app;
 
 ### Primary (HIGH confidence)
 
-- `https://orm.drizzle.team/docs/connect-bun-sqlite` — Drizzle + bun:sqlite セットアップ、スキーマ定義、マイグレーション設定
-- `https://bun.com/docs/runtime/sqlite` — WALモード設定、PRAGMA実行、Databaseコンストラクタオプション
-- `https://hono.dev/docs/middleware/builtin/cors` — CORS設定オプション全項目、credentials設定
-- `https://hono.dev/docs/middleware/builtin/csrf` — Honoビルトインcsrfの動作（Originヘッダーベース）と制限事項
+- [Bun SQLite docs](https://bun.com/docs/runtime/sqlite) — WAL モード設定、fileControl、Database コンストラクタオプション
+- [Drizzle connect-bun-sqlite](https://orm.drizzle.team/docs/connect-bun-sqlite) — Bun SQLite 接続セットアップ
+- [Drizzle column types SQLite](https://orm.drizzle.team/docs/column-types/sqlite) — 全 SQLite カラム型オプション（integer modes, text enum, boolean）
+- [Drizzle config file](https://orm.drizzle.team/docs/drizzle-config-file) — drizzle.config.ts オプション
+- [Drizzle migrations](https://orm.drizzle.team/docs/migrations) — generate + migrate ワークフロー
+- [Bun + Drizzle guide](https://bun.com/docs/guides/ecosystem/drizzle) — 統合セットアップ手順、migrate スクリプト
+- [Hono CSRF middleware](https://hono.dev/docs/middleware/builtin/csrf) — 組み込み CSRF の動作（Origin チェック方式）と制限事項
+- [Hono CORS middleware](https://hono.dev/docs/middleware/builtin/cors) — CORS 設定全オプション
+- [Hono best practices](https://hono.dev/docs/guides/best-practices) — app.route() パターン、ミドルウェア構成
 
 ### Secondary (MEDIUM confidence)
 
-- `https://github.com/jcs224/hono_sessions` — BunSqliteStore使用法、sessionMiddlewareオプション（expireAfterSeconds, autoExtendExpiration, cookieOptions）、touch()メソッド
-- `https://bun.com/docs/pm/workspaces` — Bunワークスペース設定構文
-- `https://github.com/stevedylandev/bhvr` — Bun + Hono + Vite モノレポ構造の実装例
-- `https://github.com/honojs/hono/security/advisories/GHSA-rpfr-3m35-5vx5` — HonoビルトインCSRFのバイパス脆弱性（CVE-2024-48913）
+- [hono_sessions GitHub](https://github.com/jcs224/hono_sessions) — BunSqliteStore セットアップ、sessionMiddleware オプション（expireAfterSeconds, autoExtendExpiration, cookieOptions）、rotateSessionKey の言及
+- [GitHub Advisory GHSA-2234-fmw7-43wr](https://github.com/advisories/GHSA-2234-fmw7-43wr) — CVE-2024-48913: Hono CSRF バイパス脆弱性（Hono 4.6.5 で修正済み）
+- [Drizzle WAL Issue #4968](https://github.com/drizzle-team/drizzle-orm/issues/4968) — WAL モードの挙動確認
+- [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) — Synchronizer Token Pattern の標準的な実装パターン
 
 ### Tertiary (LOW confidence)
 
-- hono-sessions v0.8.1 の `regenerate()` API: 複数の非公式ソースで言及されるが、公式ドキュメントで確認できていない。Wave 0でソース確認が必要。
-- スライド延長カスタムロジック（`extendAfter`パターン）: hono-sessionsの内部構造への依存あり。実装前に検証が必要。
+- WebSearch のみ: hono-sessions v0.8.1 の正確なバージョン番号（npm ページ直接確認を推奨）
+- `session.touch()` の Cookie 有効期限更新挙動（Wave 0 で実機検証が必要）
+- スライド延長カスタムロジック（`_extendAfter` パターン）— hono-sessions の内部構造への依存あり
 
 ---
 
 ## Metadata
 
 **Confidence breakdown:**
-- Standard stack: HIGH — 全ライブラリが公式ドキュメントで確認済み、バージョン確認済み
-- Architecture: HIGH — 公式パターンとモノレポ実例に基づく
-- Session cookie attrs (AUTH-07): HIGH — hono-sessions cookieOptionsで設定可能と確認
-- Session expiry (AUTH-04): MEDIUM — expireAfterSeconds確認済み、スライド延長カスタムロジックは未検証
-- CSRF Synchronizer Token (AUTH-05): MEDIUM — カスタム実装パターンは標準的、hono-sessionsとの統合は未検証
-- Session regeneration (AUTH-06): LOW — hono-sessionsのregenerate APIが未確認
+- Standard stack: HIGH — Bun / Hono / Drizzle はすべて公式ドキュメントで確認済み、バージョン確認済み
+- Architecture: HIGH — Hono best practices + Drizzle 公式パターンに準拠
+- AUTH-07 (Cookie 属性): HIGH — hono-sessions cookieOptions で設定可能と確認済み
+- AUTH-04 (expiry): MEDIUM — expireAfterSeconds 確認済み。スライド延長カスタムロジックは `session.touch()` 動作確認待ち
+- AUTH-05 (CSRF Synchronizer Token): MEDIUM — カスタム実装パターンは OWASP 標準。hono-sessions との統合は未検証
+- AUTH-06 (session regeneration): MEDIUM — rotateSessionKey() の言及確認済み。メソッドシグネチャは Wave 0 で要確認
 
 **Research date:** 2026-03-12
-**Valid until:** 2026-04-12 (stable libraries; hono-sessions changelogを確認推奨)
+**Valid until:** 2026-04-12（Hono は活発に更新中のため 30 日。hono-sessions の changelog を確認推奨）
