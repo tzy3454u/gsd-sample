@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in-progress
-stopped_at: Completed 01-foundation-db-setup-01-01-PLAN.md
-last_updated: "2026-03-12T09:02:32.606Z"
-last_activity: 2026-03-12 — Phase 1 Plan 01 完了 (Hono/Drizzle/SQLite基盤)
+stopped_at: Completed 01-foundation-db-setup-01-02-PLAN.md
+last_updated: "2026-03-12T09:11:00Z"
+last_activity: 2026-03-12 — Phase 1 Plan 02 完了 (CSRF + スライド延長 + セッション再生成)
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
-  percent: 50
+  completed_plans: 2
+  percent: 100
 ---
 
 # プロジェクトステート
@@ -21,33 +21,34 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-12)
 
 **Core value:** SQLiteにアクセスするAPIサーバーと、それを利用するWebアプリケーションのフルスタック構成を通じて、API設計・DB設計・フロントエンド連携の全体像を理解できること。
-**Current focus:** Phase 1 — Foundation & DB Setup
+**Current focus:** Phase 1 完了 → Phase 2 — Authentication API
 
 ## 現在の位置
 
-Phase: 1 of 6 (Foundation & DB Setup)
-Plan: 1 of 2 in current phase (01-01 完了)
+Phase: 1 of 6 (Foundation & DB Setup) — **完了**
+Plan: 2 of 2 in current phase (01-02 完了)
 Status: In progress
-Last activity: 2026-03-12 — Plan 01-01 完了 (Hono + Drizzle + SQLite + セッション基盤)
+Last activity: 2026-03-12 — Plan 01-02 完了 (CSRF + スライド延長 + セッション再生成ヘルパー)
 
-Progress: [█████░░░░░] 50%
+Progress: [██████████] 100% (Phase 1)
 
 ## パフォーマンスメトリクス
 
 **速度:**
-- 完了プラン合計: 1
-- 平均所要時間: 6 min
-- 総実行時間: 0.1 hours
+- 完了プラン合計: 2
+- 平均所要時間: 5.5 min
+- 総実行時間: 0.2 hours
 
 **フェーズ別:**
 
 | フェーズ | プラン | 合計 | プランあたり平均 |
 |-------|-------|-------|----------|
 | 01-foundation-db-setup | 01-01 | 6 min | 6 min |
+| 01-foundation-db-setup | 01-02 | 5 min | 5.5 min |
 
 **最近のトレンド:**
-- 直近5プラン: 6 min
-- トレンド: -
+- 直近5プラン: 5.5 min
+- トレンド: 安定
 
 *各プラン完了後に更新*
 
@@ -63,6 +64,9 @@ Progress: [█████░░░░░] 50%
 - [01-01]: cookieOptions.maxAge:3600 を明示指定 — expireAfterSeconds のみでは Set-Cookie に Max-Age が含まれない (hono-sessions の実装確認)
 - [01-01]: autoExtendExpiration:false — Plan 02 でカスタムスライド延長ロジックを実装するため
 - [01-01]: BunSqliteStore に同一 sqlite インスタンスを共有 — sessions テーブルは自動作成確認
+- [01-02]: hono-sessions v0.8.1 に session.rotateSessionKey() は存在しない — c.set("session_key_rotation", true) を使用してセッションID再生成
+- [01-02]: regenerateSession() ヘルパーのシグネチャを (c, session) に変更 — session_key_rotation フラグ設定にコンテキストが必要
+- [01-02]: テストでは MemoryStore を使用 — BunSqliteStore はディスクI/O不要のテスト分離性優先
 
 ### 保留中のTodo
 
@@ -71,11 +75,12 @@ Progress: [█████░░░░░] 50%
 ### ブロッカー/懸念事項
 
 - [Phase 2要注意 RESOLVED]: hono-sessions BunSqliteStore は動作確認済み。sessions テーブルが自動作成され app.db に共存
-- [Phase 2要注意]: セッション有効期限スライド延長のhono-sessions実装方法は未確定 (Plan 02 で実装予定)
+- [Phase 2要注意 RESOLVED]: セッション有効期限スライド延長 — _extendAfter タイムスタンプ方式で実装完了
+- [Phase 2要注意]: regenerateSession() は c.set("session_key_rotation", true) 経由 — Phase 2 ログインルートで c コンテキストを渡すこと
 - [Phase 6要注意]: Motion 12.x のReact 19対応状況は実装前に公式ドキュメント参照が必要
 
 ## セッション継続性
 
-Last session: 2026-03-12T09:02:32.604Z
-Stopped at: Completed 01-foundation-db-setup-01-01-PLAN.md
+Last session: 2026-03-12T09:11:00Z
+Stopped at: Completed 01-foundation-db-setup-01-02-PLAN.md
 Resume file: None

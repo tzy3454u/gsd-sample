@@ -12,7 +12,7 @@
 
 小数フェーズは数値順で前後の整数の間に配置されます。
 
-- [ ] **Phase 1: Foundation & DB Setup** - プロジェクト基盤・DBスキーマ・セキュリティアーキテクチャを確立する
+- [x] **Phase 1: Foundation & DB Setup** - プロジェクト基盤・DBスキーマ・セキュリティアーキテクチャを確立する
 - [ ] **Phase 2: Backend Authentication API** - 認証・セッション管理のAPIエンドポイントを実装する
 - [ ] **Phase 3: Backend Todo API** - Todo CRUD・フィルタリング・ソートのAPIエンドポイントを実装する
 - [ ] **Phase 4: Frontend Foundation & Auth UI** - フロントエンド基盤と認証画面を構築し、バックエンドと統合する
@@ -30,10 +30,10 @@
   2. セッションに有効期限が存在し、操作中にスライド延長される仕組みが実装されている
   3. CSRF対策ミドルウェアがstate-changing requestに適用されている
   4. ログイン成功時にセッションIDが再生成される（旧IDが無効化される）ことをcurlで確認できる
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans executed
 Plans:
-- [ ] 01-01-PLAN.md — Monorepo scaffolding, DB schema, Hono server with CORS and session middleware (AUTH-07, AUTH-04 partial)
-- [ ] 01-02-PLAN.md — CSRF middleware, sliding session extension, session regeneration helper (AUTH-04, AUTH-05, AUTH-06)
+- [x] 01-01-PLAN.md — Monorepo scaffolding, DB schema, Hono server with CORS and session middleware (AUTH-07, AUTH-04 partial)
+- [x] 01-02-PLAN.md — CSRF middleware, sliding session extension, session regeneration helper (AUTH-04, AUTH-05, AUTH-06)
 
 ### Phase 2: Backend Authentication API
 **Goal**: ユーザーの登録・ログイン・ログアウト・セッション管理のAPIエンドポイントをcurlで検証可能な状態で提供する
@@ -101,7 +101,7 @@ Plans:
 
 | フェーズ | プラン完了 | ステータス | 完了日 |
 |-------|----------------|--------|-----------|
-| 1. Foundation & DB Setup | 1/2 | In Progress|  |
+| 1. Foundation & DB Setup | 2/2 | Complete | 2026-03-12 |
 | 2. Backend Authentication API | 0/TBD | Not started | - |
 | 3. Backend Todo API | 0/TBD | Not started | - |
 | 4. Frontend Foundation & Auth UI | 0/TBD | Not started | - |
