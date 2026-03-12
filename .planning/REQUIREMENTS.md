@@ -65,33 +65,33 @@
 
 | 要件 | フェーズ | ステータス |
 |------|---------|----------|
-| AUTH-01 | — | Pending |
-| AUTH-02 | — | Pending |
-| AUTH-03 | — | Pending |
-| AUTH-04 | — | Pending |
-| AUTH-05 | — | Pending |
-| AUTH-06 | — | Pending |
-| AUTH-07 | — | Pending |
-| AUTH-08 | — | Pending |
-| AUTH-09 | — | Pending |
-| TODO-01 | — | Pending |
-| TODO-02 | — | Pending |
-| TODO-03 | — | Pending |
-| TODO-04 | — | Pending |
-| TODO-05 | — | Pending |
-| TODO-06 | — | Pending |
-| TODO-07 | — | Pending |
-| TODO-08 | — | Pending |
-| TODO-09 | — | Pending |
-| TODO-10 | — | Pending |
-| UX-01 | — | Pending |
-| UX-02 | — | Pending |
+| AUTH-01 | Phase 2 | Pending |
+| AUTH-02 | Phase 2 | Pending |
+| AUTH-03 | Phase 2 | Pending |
+| AUTH-04 | Phase 1 | Pending |
+| AUTH-05 | Phase 1 | Pending |
+| AUTH-06 | Phase 1 | Pending |
+| AUTH-07 | Phase 1 | Pending |
+| AUTH-08 | Phase 2 | Pending |
+| AUTH-09 | Phase 2 | Pending |
+| TODO-01 | Phase 3 | Pending |
+| TODO-02 | Phase 3 | Pending |
+| TODO-03 | Phase 3 | Pending |
+| TODO-04 | Phase 3 | Pending |
+| TODO-05 | Phase 3 | Pending |
+| TODO-06 | Phase 3 | Pending |
+| TODO-07 | Phase 3 | Pending |
+| TODO-08 | Phase 3 | Pending |
+| TODO-09 | Phase 3 | Pending |
+| TODO-10 | Phase 3 | Pending |
+| UX-01 | Phase 6 | Pending |
+| UX-02 | Phase 6 | Pending |
 
 **カバレッジ:**
 - v1要件: 合計21
-- フェーズに対応済み: 0
-- 未対応: 21 ⚠️
+- フェーズに対応済み: 21
+- 未対応: 0 ✓
 
 ---
 *Requirements defined: 2026-03-12*
-*Last updated: 2026-03-12 after initial definition*
+*Last updated: 2026-03-12 after roadmap creation*
