@@ -45,7 +45,10 @@ Plans:
   3. curlでログアウトリクエストを送るとセッションが無効化される
   4. curlでセッション一覧取得APIを呼ぶとデバイス別のアクティブセッション一覧が返る
   5. curlで特定セッション無効化APIを呼ぶとそのセッションが即座に無効化される
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 02-01-PLAN.md — Register/Login/Logout エンドポイント + 認証インフラ (AUTH-01, AUTH-02, AUTH-03)
+- [ ] 02-02-PLAN.md — セッション一覧・セッション無効化エンドポイント (AUTH-08, AUTH-09)
 
 ### Phase 3: Backend Todo API
 **Goal**: TodoのCRUD・完了切り替え・フィルタリング・ソートのAPIエンドポイントをcurlで検証可能な状態で提供する（IDOR防止を含む）
@@ -102,7 +105,7 @@ Plans:
 | フェーズ | プラン完了 | ステータス | 完了日 |
 |-------|----------------|--------|-----------|
 | 1. Foundation & DB Setup | 2/2 | Complete | 2026-03-12 |
-| 2. Backend Authentication API | 0/TBD | Not started | - |
+| 2. Backend Authentication API | 0/2 | Not started | - |
 | 3. Backend Todo API | 0/TBD | Not started | - |
 | 4. Frontend Foundation & Auth UI | 0/TBD | Not started | - |
 | 5. Frontend Todo UI | 0/TBD | Not started | - |
