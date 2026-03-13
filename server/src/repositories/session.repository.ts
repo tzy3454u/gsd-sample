@@ -1,4 +1,5 @@
-import { sqlite } from '../db/client';
+import { sqlite as productionSqlite } from '../db/client';
+import type { Database } from 'bun:sqlite';
 
 export type SessionRecord = {
   id: string;
@@ -13,27 +14,39 @@ type RawSessionRow = {
 };
 
 /**
+ * hono-sessions の BunSqliteStore が保存するセッションデータ構造。
+ * Session.set(key, value) は _data[key] = { value, flash } として保存される。
+ */
+type SessionData = {
+  _data: Record<string, { value: unknown; flash: boolean }>;
+  _expire: string | null;
+  _delete: boolean;
+  _accessed: string | null;
+  _id?: string;
+};
+
+/**
  * 指定ユーザーのすべてのアクティブセッションを取得する。
  * BunSqliteStore と同じ sqlite インスタンスを使用してフルスキャン後フィルタ。
+ *
+ * @param userId - 対象ユーザーID
+ * @param db - 使用するSQLiteインスタンス（省略時は本番DB）
  */
-export function getUserSessions(userId: number): SessionRecord[] {
-  const rows = sqlite.query<RawSessionRow, []>('SELECT id, data FROM sessions').all();
+export function getUserSessions(userId: number, db: Database = productionSqlite): SessionRecord[] {
+  const rows = db.query<RawSessionRow, []>('SELECT id, data FROM sessions').all();
   const sessions: SessionRecord[] = [];
 
   for (const row of rows) {
     try {
-      const parsed = JSON.parse(row.data) as Record<string, unknown>;
-      // hono-sessions の BunSqliteStore は data フィールドに暗号化されたセッションデータを格納するが、
-      // テスト環境（MemoryStore）では session.repository.ts のフルスキャンは動作しない。
-      // 本番環境（BunSqliteStore）でのみ使用される。
-      const sessionUserId = (parsed['userId'] as number | undefined) ??
-        (parsed['_d'] as Record<string, unknown> | undefined)?.['userId'] as number | undefined;
+      const parsed = JSON.parse(row.data) as SessionData;
+      // hono-sessions は _data フィールドに { key: { value, flash } } 形式で保存する
+      const sessionUserId = parsed._data?.['userId']?.value as number | undefined;
       if (sessionUserId === userId) {
         sessions.push({
           id: row.id,
           userId,
-          createdAt: (parsed['createdAt'] as number | undefined) ?? 0,
-          lastAccessedAt: (parsed['lastAccessedAt'] as number | undefined) ?? 0,
+          createdAt: (parsed._data?.['createdAt']?.value as number | undefined) ?? 0,
+          lastAccessedAt: (parsed._data?.['lastAccessedAt']?.value as number | undefined) ?? 0,
         });
       }
     } catch {
@@ -46,21 +59,30 @@ export function getUserSessions(userId: number): SessionRecord[] {
 
 /**
  * 指定セッションIDのセッションを削除する。
+ *
+ * @param sessionId - 削除するセッションID
+ * @param db - 使用するSQLiteインスタンス（省略時は本番DB）
  */
-export function deleteSession(sessionId: string): void {
-  sqlite.query('DELETE FROM sessions WHERE id = $id').run({ $id: sessionId });
+export function deleteSession(sessionId: string, db: Database = productionSqlite): void {
+  db.query('DELETE FROM sessions WHERE id = $id').run({ $id: sessionId });
 }
 
 /**
  * ユーザーのセッション数が上限を超えた場合、最古のセッションを削除する。
  * currentSessionId は削除対象から除外する。
+ *
+ * @param userId - 対象ユーザーID
+ * @param currentSessionId - 保持するセッションID（削除対象から除外）
+ * @param limit - セッション数の上限（デフォルト5）
+ * @param db - 使用するSQLiteインスタンス（省略時は本番DB）
  */
 export function enforceSessionLimit(
   userId: number,
   currentSessionId: string,
   limit: number = 5,
+  db: Database = productionSqlite,
 ): void {
-  const sessions = getUserSessions(userId);
+  const sessions = getUserSessions(userId, db);
 
   // 現在のセッションを除外してcreatedAt昇順でソート
   const otherSessions = sessions
@@ -73,7 +95,7 @@ export function enforceSessionLimit(
   if (totalCount > limit) {
     const deleteCount = totalCount - limit;
     for (let i = 0; i < deleteCount; i++) {
-      deleteSession(otherSessions[i].id);
+      deleteSession(otherSessions[i].id, db);
     }
   }
 }

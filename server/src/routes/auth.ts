@@ -5,7 +5,9 @@ import * as authService from '../services/auth.service';
 import { requireAuth } from '../middleware/auth';
 import { loginRateLimiter } from '../middleware/rate-limit';
 import { regenerateSession } from '../helpers/session-regenerate';
-import { enforceSessionLimit } from '../repositories/session.repository';
+import { enforceSessionLimit, getUserSessions, deleteSession } from '../repositories/session.repository';
+import { sqlite } from '../db/client';
+import type { Database } from 'bun:sqlite';
 
 // バリデーションスキーマ
 const registerSchema = z.object({
@@ -147,6 +149,66 @@ authRoutes.get('/me', requireAuth, async (c) => {
   const username = session.get('username') as string;
 
   return c.json({ id: userId, username });
+});
+
+// GET /sessions — 認証済みユーザーのアクティブセッション一覧
+authRoutes.get('/sessions', requireAuth, async (c) => {
+  const userId = c.get('userId') as number;
+  const session = c.get('session');
+  // テスト環境では sessionDb コンテキスト変数が設定される
+  const db = (c.get('sessionDb') as Database | undefined) ?? undefined;
+
+  // 現在のセッションIDを取得
+  const currentSessionId = (session.getCache()._id as string | undefined) ?? null;
+
+  const sessions = getUserSessions(userId, db);
+  const result = sessions.map((s) => ({
+    id: s.id,
+    createdAt: s.createdAt,
+    lastAccessedAt: s.lastAccessedAt,
+    current: s.id === currentSessionId,
+  }));
+
+  return c.json({ sessions: result });
+});
+
+// POST /sessions/:id/revoke — 指定セッションを無効化
+authRoutes.post('/sessions/:id/revoke', requireAuth, async (c) => {
+  const userId = c.get('userId') as number;
+  const sessionId = c.req.param('id');
+  // テスト環境では sessionDb コンテキスト変数が設定される
+  const db = (c.get('sessionDb') as Database | undefined) ?? undefined;
+
+  // ユーザーのセッション一覧を取得してIDRO防止チェック
+  const userSessions = getUserSessions(userId, db);
+  const target = userSessions.find((s) => s.id === sessionId);
+
+  if (!target) {
+    // 全セッションから該当IDが存在するか確認して404か403かを判定
+    // セッションが存在しない → 404、他ユーザーのセッション → 403
+    // getUserSessions はユーザー自身のセッションのみ返すため、
+    // 見つからない場合は「存在しないか他ユーザーのもの」として判断する。
+    // セキュリティ上、まず全セッションから存在確認して正確なエラーを返す。
+    const effectiveDb = db ?? sqlite;
+    const allRows = effectiveDb
+      .query<{ id: string }, { $id: string }>('SELECT id FROM sessions WHERE id = $id')
+      .get({ $id: sessionId });
+
+    if (!allRows) {
+      return c.json(
+        { error: { code: 'NOT_FOUND', message: 'セッションが見つかりません' } },
+        404,
+      );
+    }
+
+    return c.json(
+      { error: { code: 'FORBIDDEN', message: 'このセッションを無効化する権限がありません' } },
+      403,
+    );
+  }
+
+  deleteSession(sessionId, db);
+  return c.json({ message: 'セッションを無効化しました' }, 200);
 });
 
 export default authRoutes;
