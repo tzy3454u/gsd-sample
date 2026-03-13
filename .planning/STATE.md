@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 03-02-PLAN.md (Todo CRUD routes + integration tests)
-last_updated: "2026-03-13T03:14:02Z"
-last_activity: 2026-03-13 — Plan 03-02 完了 (Todo CRUD API 6エンドポイント + 27 integration tests)
+stopped_at: Completed 03-03-PLAN.md (Todo filtering/sorting/pagination)
+last_updated: "2026-03-13T03:19:42.984Z"
+last_activity: 2026-03-13 — Plan 03-03 完了 (Todo filtering/sorting/pagination + 19 tests, 100 total)
 progress:
   total_phases: 6
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 7
-  completed_plans: 6
-  percent: 86
+  completed_plans: 7
+  percent: 100
 ---
 
 # プロジェクトステート
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 ## 現在の位置
 
-Phase: 3 of 6 (Backend Todo API) — **進行中**
-Plan: 2 of 3 in current phase (03-02 完了)
-Status: Phase 3 Plan 02 complete, ready for Plan 03 (Todo filtering/sorting)
-Last activity: 2026-03-13 — Plan 03-02 完了 (Todo CRUD API 6エンドポイント + 27 integration tests)
+Phase: 3 of 6 (Backend Todo API) — **完了**
+Plan: 3 of 3 in current phase (03-03 完了)
+Status: Phase 3 complete — all 10 TODO requirements verified by passing tests
+Last activity: 2026-03-13 — Plan 03-03 完了 (Todo filtering/sorting/pagination + 19 tests, 100 total)
 
-Progress: [█████████░] 86% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 2/3完了)
+Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了)
 
 ## パフォーマンスメトリクス
 
@@ -49,6 +49,7 @@ Progress: [█████████░] 86% (Phase 1: 2/2完了, Phase 2: 2/2
 | 02-backend-authentication-api | 02-02 | 4 min | 6 min |
 | 03-backend-todo-api | 03-01 | 9 min | 9 min |
 | 03-backend-todo-api | 03-02 | 5 min | 7 min |
+| 03-backend-todo-api | 03-03 | 4 min | 6.3 min |
 
 **最近のトレンド:**
 - 直近5プラン: 6.2 min
@@ -87,6 +88,7 @@ Progress: [█████████░] 86% (Phase 1: 2/2完了, Phase 2: 2/2
 - [03-02]: PATCH /:id/toggle registered before PATCH /:id — Hono route matching order requires literal before wildcard
 - [03-02]: categoryRoutes added to app.ts in Plan 02 — was missing from production app (Plan 01 created route file but not app.ts)
 - [03-02]: dueAt refine: create uses !val||future check; update uses val===undefined||val===null||future — PATCH null=clear semantics
+- [03-03]: zValidator('query') on GET /todos — z.coerce.number() for numeric params; query passed directly to listTodos() as types align
 
 ### 保留中のTodo
 
@@ -102,6 +104,6 @@ Progress: [█████████░] 86% (Phase 1: 2/2完了, Phase 2: 2/2
 
 ## セッション継続性
 
-Last session: 2026-03-13T03:14:02Z
-Stopped at: Completed 03-02-PLAN.md (Todo CRUD routes + integration tests)
-Resume file: .planning/phases/03-backend-todo-api/03-03-PLAN.md
+Last session: 2026-03-13T03:19:42.982Z
+Stopped at: Completed 03-03-PLAN.md (Todo filtering/sorting/pagination)
+Resume file: None

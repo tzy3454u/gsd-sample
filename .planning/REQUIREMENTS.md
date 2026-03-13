@@ -29,8 +29,8 @@
 - [x] **TODO-06**: ユーザーがTodoにカテゴリを設定できる
 - [x] **TODO-07**: ユーザーがTodoに期限を設定できる
 - [x] **TODO-08**: ユーザーがTodoに優先度（Low/Medium/High）を設定できる
-- [ ] **TODO-09**: ユーザーが完了/未完了でフィルタリングできる
-- [ ] **TODO-10**: ユーザーが期限順・優先度順でソートできる
+- [x] **TODO-09**: ユーザーが完了/未完了でフィルタリングできる
+- [x] **TODO-10**: ユーザーが期限順・優先度順でソートできる
 
 ### User Experience
 
@@ -82,8 +82,8 @@
 | TODO-06 | Phase 3 | Complete |
 | TODO-07 | Phase 3 | Complete |
 | TODO-08 | Phase 3 | Complete |
-| TODO-09 | Phase 3 | Pending |
-| TODO-10 | Phase 3 | Pending |
+| TODO-09 | Phase 3 | Complete |
+| TODO-10 | Phase 3 | Complete |
 | UX-01 | Phase 6 | Pending |
 | UX-02 | Phase 6 | Pending |
 

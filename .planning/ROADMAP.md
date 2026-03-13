@@ -14,7 +14,7 @@
 
 - [x] **Phase 1: Foundation & DB Setup** - プロジェクト基盤・DBスキーマ・セキュリティアーキテクチャを確立する
 - [x] **Phase 2: Backend Authentication API** - 認証・セッション管理のAPIエンドポイントを実装する (completed 2026-03-13)
-- [ ] **Phase 3: Backend Todo API** - Todo CRUD・フィルタリング・ソートのAPIエンドポイントを実装する
+- [x] **Phase 3: Backend Todo API** - Todo CRUD・フィルタリング・ソートのAPIエンドポイントを実装する (completed 2026-03-13)
 - [ ] **Phase 4: Frontend Foundation & Auth UI** - フロントエンド基盤と認証画面を構築し、バックエンドと統合する
 - [ ] **Phase 5: Frontend Todo UI** - Todo管理画面を構築し、APIと統合する
 - [ ] **Phase 6: Rich UI & UX Polish** - アニメーション・楽観的UI更新でリッチな体験を完成させる
@@ -61,7 +61,7 @@ Plans:
   4. curlでTodo削除APIを呼ぶとそのTodoが削除され、一覧から消える
   5. curlで完了切り替えAPIを呼ぶとTodoの完了/未完了状態がトグルされる
   6. curlでフィルタリング・ソートパラメータ付きでリクエストすると絞り込まれた結果が返る
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
 - [ ] 03-01-PLAN.md — Category CRUD API + Todo repository/service foundation (TODO-06)
 - [ ] 03-02-PLAN.md — Todo CRUD + toggle routes, app.ts registration, integration tests (TODO-01, TODO-02, TODO-03, TODO-04, TODO-05, TODO-07, TODO-08)
@@ -110,7 +110,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & DB Setup | 2/2 | Complete | 2026-03-12 |
 | 2. Backend Authentication API | 2/2 | Complete   | 2026-03-13 |
-| 3. Backend Todo API | 2/3 | In Progress|  |
+| 3. Backend Todo API | 3/3 | Complete   | 2026-03-13 |
 | 4. Frontend Foundation & Auth UI | 0/TBD | Not started | - |
 | 5. Frontend Todo UI | 0/TBD | Not started | - |
 | 6. Rich UI & UX Polish | 0/TBD | Not started | - |
