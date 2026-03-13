@@ -9,9 +9,9 @@
 
 ### Authentication
 
-- [ ] **AUTH-01**: ユーザーがユーザー名とパスワードでアカウントを作成できる
-- [ ] **AUTH-02**: ユーザーがログインし、セッションが発行される
-- [ ] **AUTH-03**: ユーザーがどのページからでもログアウトできる
+- [x] **AUTH-01**: ユーザーがユーザー名とパスワードでアカウントを作成できる
+- [x] **AUTH-02**: ユーザーがログインし、セッションが発行される
+- [x] **AUTH-03**: ユーザーがどのページからでもログアウトできる
 - [x] **AUTH-04**: セッションに有効期限があり、操作中は自動延長される
 - [x] **AUTH-05**: CSRF対策が実装されている（state-changing requestを保護）
 - [x] **AUTH-06**: ログイン成功時にセッションIDが再生成される（セッション固定攻撃防止）
@@ -65,9 +65,9 @@
 
 | 要件 | フェーズ | ステータス |
 |------|---------|----------|
-| AUTH-01 | Phase 2 | Pending |
-| AUTH-02 | Phase 2 | Pending |
-| AUTH-03 | Phase 2 | Pending |
+| AUTH-01 | Phase 2 | Complete |
+| AUTH-02 | Phase 2 | Complete |
+| AUTH-03 | Phase 2 | Complete |
 | AUTH-04 | Phase 1 | Complete |
 | AUTH-05 | Phase 1 | Complete |
 | AUTH-06 | Phase 1 | Complete |
