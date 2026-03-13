@@ -18,6 +18,7 @@
     "@hono/zod-validator": "^0.7.6",
     "drizzle-orm": "^0.45.1",
     "hono": "^4.12.7",
+    "hono-rate-limiter": "^0.5.3",
     "hono-sessions": "^0.8.1",
     "zod": "^4.3.6"
   }

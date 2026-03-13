@@ -3,6 +3,7 @@ import { corsConfig } from './middleware/cors';
 import { sessionConfig, slidingSessionMiddleware } from './middleware/session';
 import { csrfMiddleware } from './middleware/csrf';
 import routes from './routes/index';
+import authRoutes from './routes/auth';
 
 const app = new Hono();
 
@@ -18,7 +19,10 @@ app.use('/api/*', slidingSessionMiddleware);
 // 4. CSRF（セッション確立後: セッションからトークンを読む）
 app.use('/api/*', csrfMiddleware);
 
-// 5. ルート
+// 5. 認証ルート
+app.route('/api/v1/auth', authRoutes);
+
+// 6. その他のルート
 app.route('/api/v1', routes);
 
 export default app;
