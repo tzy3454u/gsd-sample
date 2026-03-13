@@ -552,6 +552,502 @@ describe('Todo API', () => {
     });
   });
 
+  describe('GET /api/v1/todos — filtering', () => {
+    it('TODO-09: status=active returns only incomplete todos', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      // 3 active todos
+      for (let i = 0; i < 3; i++) {
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc1, 'X-CSRF-Token': t1, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Active Todo ${i}` }),
+        }));
+      }
+
+      // 2 completed todos
+      for (let i = 0; i < 2; i++) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        const createRes = await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Completed Todo ${i}` }),
+        }));
+        const created = await createRes.json() as { id: number };
+        const { csrfToken: tt, cookie: nc2 } = await getAuthCsrf(app, nc);
+        await app.fetch(new Request(`http://localhost/api/v1/todos/${created.id}/toggle`, {
+          method: 'PATCH',
+          headers: { cookie: nc2, 'X-CSRF-Token': tt },
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?status=active', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ completed: boolean }>; pagination: { total: number } };
+      expect(body.todos.every(t => t.completed === false)).toBe(true);
+      expect(body.todos).toHaveLength(3);
+      expect(body.pagination.total).toBe(3);
+    });
+
+    it('TODO-09: status=completed returns only completed todos', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      // 2 active todos
+      for (let i = 0; i < 2; i++) {
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc1, 'X-CSRF-Token': t1, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Active Todo ${i}` }),
+        }));
+      }
+
+      // 1 completed todo
+      const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+      const createRes = await app.fetch(new Request('http://localhost/api/v1/todos', {
+        method: 'POST',
+        headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Done Todo' }),
+      }));
+      const created = await createRes.json() as { id: number };
+      const { csrfToken: tt, cookie: nc2 } = await getAuthCsrf(app, nc);
+      await app.fetch(new Request(`http://localhost/api/v1/todos/${created.id}/toggle`, {
+        method: 'PATCH',
+        headers: { cookie: nc2, 'X-CSRF-Token': tt },
+      }));
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?status=completed', {
+        headers: { cookie: nc2 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ completed: boolean }>; pagination: { total: number } };
+      expect(body.todos.every(t => t.completed === true)).toBe(true);
+      expect(body.todos).toHaveLength(1);
+      expect(body.pagination.total).toBe(1);
+    });
+
+    it('status=all returns all todos', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      for (let i = 0; i < 3; i++) {
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc1, 'X-CSRF-Token': t1, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Todo ${i}` }),
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?status=all', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: unknown[]; pagination: { total: number } };
+      expect(body.todos).toHaveLength(3);
+      expect(body.pagination.total).toBe(3);
+    });
+
+    it('categoryId filter returns only todos with that category', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      // カテゴリ作成
+      const catRes = await app.fetch(new Request('http://localhost/api/v1/categories', {
+        method: 'POST',
+        headers: { cookie: nc1, 'X-CSRF-Token': t1, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Work', color: '#FF5733' }),
+      }));
+      const cat = await catRes.json() as { id: number };
+
+      // カテゴリ付きtodo 2件, カテゴリなし1件
+      const { csrfToken: t2, cookie: nc2 } = await getAuthCsrf(app, nc1);
+      await app.fetch(new Request('http://localhost/api/v1/todos', {
+        method: 'POST',
+        headers: { cookie: nc2, 'X-CSRF-Token': t2, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Work Todo 1', categoryId: cat.id }),
+      }));
+      const { csrfToken: t3, cookie: nc3 } = await getAuthCsrf(app, nc2);
+      await app.fetch(new Request('http://localhost/api/v1/todos', {
+        method: 'POST',
+        headers: { cookie: nc3, 'X-CSRF-Token': t3, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Work Todo 2', categoryId: cat.id }),
+      }));
+      const { csrfToken: t4, cookie: nc4 } = await getAuthCsrf(app, nc3);
+      await app.fetch(new Request('http://localhost/api/v1/todos', {
+        method: 'POST',
+        headers: { cookie: nc4, 'X-CSRF-Token': t4, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'No Category Todo' }),
+      }));
+
+      const res = await app.fetch(new Request(`http://localhost/api/v1/todos?categoryId=${cat.id}`, {
+        headers: { cookie: nc4 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ categoryId: number }>; pagination: { total: number } };
+      expect(body.todos).toHaveLength(2);
+      expect(body.todos.every(t => t.categoryId === cat.id)).toBe(true);
+      expect(body.pagination.total).toBe(2);
+    });
+
+    it('invalid status value returns 400', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?status=invalid', {
+        headers: { cookie },
+      }));
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('GET /api/v1/todos — sorting', () => {
+    it('TODO-10: sort=priority&order=desc returns high, medium, low', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      const priorities = ['low', 'high', 'medium'];
+      for (const p of priorities) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `${p} priority`, priority: p }),
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?sort=priority&order=desc', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ priority: string }> };
+      expect(body.todos[0].priority).toBe('low');
+      expect(body.todos[1].priority).toBe('medium');
+      expect(body.todos[2].priority).toBe('high');
+    });
+
+    it('TODO-10: sort=priority&order=asc returns high, medium, low (most urgent first)', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      const priorities = ['low', 'high', 'medium'];
+      for (const p of priorities) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `${p} priority`, priority: p }),
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?sort=priority&order=asc', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ priority: string }> };
+      expect(body.todos[0].priority).toBe('high');
+      expect(body.todos[1].priority).toBe('medium');
+      expect(body.todos[2].priority).toBe('low');
+    });
+
+    it('TODO-10: sort=dueAt&order=asc returns earliest due date first', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      const dueDates = [
+        new Date(Date.now() + 86400000 * 3).toISOString(), // 3 days
+        new Date(Date.now() + 86400000 * 1).toISOString(), // 1 day
+        new Date(Date.now() + 86400000 * 2).toISOString(), // 2 days
+      ];
+      for (let i = 0; i < dueDates.length; i++) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Due in ${i + 1} days`, dueAt: dueDates[i] }),
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?sort=dueAt&order=asc', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ dueAt: string }> };
+      // earliest (1-day) first
+      const dates = body.todos.map(t => new Date(t.dueAt).getTime());
+      expect(dates[0]).toBeLessThan(dates[1]);
+      expect(dates[1]).toBeLessThan(dates[2]);
+    });
+
+    it('sort=createdAt&order=desc returns newest first (default)', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      for (let i = 0; i < 3; i++) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Todo ${i}` }),
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?sort=createdAt&order=desc', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ createdAt: string }> };
+      const dates = body.todos.map(t => new Date(t.createdAt).getTime());
+      // newest first
+      expect(dates[0]).toBeGreaterThanOrEqual(dates[1]);
+    });
+  });
+
+  describe('GET /api/v1/todos — pagination', () => {
+    it('page=1&limit=2 returns 2 todos with correct metadata', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      for (let i = 0; i < 5; i++) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Todo ${i}` }),
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?page=1&limit=2', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: unknown[]; pagination: { page: number; limit: number; total: number; hasNext: boolean; hasPrev: boolean } };
+      expect(body.todos).toHaveLength(2);
+      expect(body.pagination.page).toBe(1);
+      expect(body.pagination.limit).toBe(2);
+      expect(body.pagination.total).toBe(5);
+      expect(body.pagination.hasNext).toBe(true);
+      expect(body.pagination.hasPrev).toBe(false);
+    });
+
+    it('page=2&limit=2 returns correct page, hasPrev=true', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      for (let i = 0; i < 5; i++) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Todo ${i}` }),
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?page=2&limit=2', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: unknown[]; pagination: { hasNext: boolean; hasPrev: boolean; total: number } };
+      expect(body.todos).toHaveLength(2);
+      expect(body.pagination.hasPrev).toBe(true);
+      expect(body.pagination.hasNext).toBe(true);
+      expect(body.pagination.total).toBe(5);
+    });
+
+    it('page=3&limit=2 returns 1 todo, hasNext=false', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      for (let i = 0; i < 5; i++) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Todo ${i}` }),
+        }));
+      }
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?page=3&limit=2', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: unknown[]; pagination: { hasNext: boolean; hasPrev: boolean } };
+      expect(body.todos).toHaveLength(1);
+      expect(body.pagination.hasPrev).toBe(true);
+      expect(body.pagination.hasNext).toBe(false);
+    });
+
+    it('pagination total reflects filtered count', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      // 3 active todos
+      for (let i = 0; i < 3; i++) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Active ${i}` }),
+        }));
+      }
+
+      // 2 completed todos
+      for (let i = 0; i < 2; i++) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        const createRes = await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Completed ${i}` }),
+        }));
+        const created = await createRes.json() as { id: number };
+        const { csrfToken: tt, cookie: nc2 } = await getAuthCsrf(app, nc);
+        await app.fetch(new Request(`http://localhost/api/v1/todos/${created.id}/toggle`, {
+          method: 'PATCH',
+          headers: { cookie: nc2, 'X-CSRF-Token': tt },
+        }));
+      }
+
+      // status=active, limit=2 — total should be 3 (not 5)
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?status=active&page=1&limit=2', {
+        headers: { cookie: nc1 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: unknown[]; pagination: { total: number; hasNext: boolean } };
+      expect(body.todos).toHaveLength(2);
+      expect(body.pagination.total).toBe(3);
+      expect(body.pagination.hasNext).toBe(true);
+    });
+
+    it('limit=0 returns 400', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?limit=0', {
+        headers: { cookie },
+      }));
+      expect(res.status).toBe(400);
+    });
+
+    it('limit=200 returns 400 (max 100)', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos?limit=200', {
+        headers: { cookie },
+      }));
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('GET /api/v1/todos — combined filters', () => {
+    it('status + sort + order + limit combines correctly', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      // 3 active todos with different priorities
+      const priorities = ['low', 'high', 'medium'];
+      for (const p of priorities) {
+        const { csrfToken: ct, cookie: nc } = await getAuthCsrf(app, nc1);
+        await app.fetch(new Request('http://localhost/api/v1/todos', {
+          method: 'POST',
+          headers: { cookie: nc, 'X-CSRF-Token': ct, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: `Active ${p}`, priority: p }),
+        }));
+      }
+
+      // 1 completed todo
+      const { csrfToken: ct2, cookie: nc2 } = await getAuthCsrf(app, nc1);
+      const compRes = await app.fetch(new Request('http://localhost/api/v1/todos', {
+        method: 'POST',
+        headers: { cookie: nc2, 'X-CSRF-Token': ct2, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Done' }),
+      }));
+      const comp = await compRes.json() as { id: number };
+      const { csrfToken: tt, cookie: nc3 } = await getAuthCsrf(app, nc2);
+      await app.fetch(new Request(`http://localhost/api/v1/todos/${comp.id}/toggle`, {
+        method: 'PATCH',
+        headers: { cookie: nc3, 'X-CSRF-Token': tt },
+      }));
+
+      // status=active&sort=priority&order=desc&page=1&limit=10
+      const res = await app.fetch(new Request(
+        'http://localhost/api/v1/todos?status=active&sort=priority&order=desc&page=1&limit=10',
+        { headers: { cookie: nc3 } },
+      ));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ priority: string; completed: boolean }>; pagination: { total: number } };
+      expect(body.todos.every(t => !t.completed)).toBe(true);
+      expect(body.pagination.total).toBe(3);
+      // order=desc: low(3) > medium(2) > high(1)
+      expect(body.todos[0].priority).toBe('low');
+      expect(body.todos[1].priority).toBe('medium');
+      expect(body.todos[2].priority).toBe('high');
+    });
+  });
+
+  describe('Todo category expansion (TODO-06)', () => {
+    it('GET /todos list includes expanded category in each item', async () => {
+      const username = uniqueUsername();
+      const { cookie } = await registerUser(app, username, 'Password1');
+      const { csrfToken: t1, cookie: nc1 } = await getAuthCsrf(app, cookie);
+
+      // カテゴリ作成
+      const catRes = await app.fetch(new Request('http://localhost/api/v1/categories', {
+        method: 'POST',
+        headers: { cookie: nc1, 'X-CSRF-Token': t1, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Personal', color: '#3498DB' }),
+      }));
+      const cat = await catRes.json() as { id: number; name: string; color: string };
+
+      // カテゴリ付きtodo
+      const { csrfToken: t2, cookie: nc2 } = await getAuthCsrf(app, nc1);
+      await app.fetch(new Request('http://localhost/api/v1/todos', {
+        method: 'POST',
+        headers: { cookie: nc2, 'X-CSRF-Token': t2, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'With Cat', categoryId: cat.id }),
+      }));
+
+      // カテゴリなしtodo
+      const { csrfToken: t3, cookie: nc3 } = await getAuthCsrf(app, nc2);
+      await app.fetch(new Request('http://localhost/api/v1/todos', {
+        method: 'POST',
+        headers: { cookie: nc3, 'X-CSRF-Token': t3, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Without Cat' }),
+      }));
+
+      const res = await app.fetch(new Request('http://localhost/api/v1/todos', {
+        headers: { cookie: nc3 },
+      }));
+      expect(res.status).toBe(200);
+      const body = await res.json() as { todos: Array<{ title: string; category: { id: number; name: string; color: string; icon: string | null } | null }> };
+      expect(body.todos).toHaveLength(2);
+
+      const withCat = body.todos.find(t => t.title === 'With Cat');
+      const withoutCat = body.todos.find(t => t.title === 'Without Cat');
+
+      expect(withCat?.category).not.toBeNull();
+      expect(withCat?.category?.name).toBe('Personal');
+      expect(withCat?.category?.id).toBe(cat.id);
+
+      expect(withoutCat?.category).toBeNull();
+    });
+  });
+
   describe('IDOR prevention', () => {
     it('PATCH another user\'s todo returns 403', async () => {
       const user1 = uniqueUsername();

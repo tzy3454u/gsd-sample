@@ -37,12 +37,36 @@ const updateTodoSchema = z.object({
 
 const todoRoutes = new Hono();
 
-// GET / — Todo一覧取得
-todoRoutes.get('/', requireAuth, async (c) => {
-  const userId = c.get('userId') as number;
-  const result = await todoService.listTodos(userId, {});
-  return c.json(result);
+// クエリパラメータのバリデーションスキーマ
+const listTodosQuerySchema = z.object({
+  status: z.enum(['active', 'completed', 'all']).default('all'),
+  categoryId: z.coerce.number().int().positive().optional(),
+  sort: z.enum(['createdAt', 'dueAt', 'priority']).default('createdAt'),
+  order: z.enum(['asc', 'desc']).default('desc'),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
 });
+
+// GET / — Todo一覧取得（フィルタ・ソート・ページネーション対応）
+todoRoutes.get(
+  '/',
+  requireAuth,
+  zValidator('query', listTodosQuerySchema, (result, c) => {
+    if (!result.success) {
+      const details = buildValidationError(result.error);
+      return c.json(
+        { error: { code: 'VALIDATION_ERROR', message: 'バリデーションエラー', details } },
+        400,
+      );
+    }
+  }),
+  async (c) => {
+    const userId = c.get('userId') as number;
+    const query = c.req.valid('query');
+    const result = await todoService.listTodos(userId, query);
+    return c.json(result);
+  },
+);
 
 // POST / — Todo作成
 todoRoutes.post(
