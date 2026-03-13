@@ -21,14 +21,14 @@
 
 ### Todo Management
 
-- [ ] **TODO-01**: ユーザーがタイトル付きのTodoを作成できる
-- [ ] **TODO-02**: ユーザーが自分のTodo一覧を表示できる
-- [ ] **TODO-03**: ユーザーがTodoを編集できる（タイトル・説明・期限・優先度・カテゴリ）
-- [ ] **TODO-04**: ユーザーがTodoを削除できる
-- [ ] **TODO-05**: ユーザーがTodoの完了/未完了を切り替えられる
+- [x] **TODO-01**: ユーザーがタイトル付きのTodoを作成できる
+- [x] **TODO-02**: ユーザーが自分のTodo一覧を表示できる
+- [x] **TODO-03**: ユーザーがTodoを編集できる（タイトル・説明・期限・優先度・カテゴリ）
+- [x] **TODO-04**: ユーザーがTodoを削除できる
+- [x] **TODO-05**: ユーザーがTodoの完了/未完了を切り替えられる
 - [x] **TODO-06**: ユーザーがTodoにカテゴリを設定できる
-- [ ] **TODO-07**: ユーザーがTodoに期限を設定できる
-- [ ] **TODO-08**: ユーザーがTodoに優先度（Low/Medium/High）を設定できる
+- [x] **TODO-07**: ユーザーがTodoに期限を設定できる
+- [x] **TODO-08**: ユーザーがTodoに優先度（Low/Medium/High）を設定できる
 - [ ] **TODO-09**: ユーザーが完了/未完了でフィルタリングできる
 - [ ] **TODO-10**: ユーザーが期限順・優先度順でソートできる
 
@@ -74,14 +74,14 @@
 | AUTH-07 | Phase 1 | Complete |
 | AUTH-08 | Phase 2 | Complete |
 | AUTH-09 | Phase 2 | Complete |
-| TODO-01 | Phase 3 | Pending |
-| TODO-02 | Phase 3 | Pending |
-| TODO-03 | Phase 3 | Pending |
-| TODO-04 | Phase 3 | Pending |
-| TODO-05 | Phase 3 | Pending |
+| TODO-01 | Phase 3 | Complete |
+| TODO-02 | Phase 3 | Complete |
+| TODO-03 | Phase 3 | Complete |
+| TODO-04 | Phase 3 | Complete |
+| TODO-05 | Phase 3 | Complete |
 | TODO-06 | Phase 3 | Complete |
-| TODO-07 | Phase 3 | Pending |
-| TODO-08 | Phase 3 | Pending |
+| TODO-07 | Phase 3 | Complete |
+| TODO-08 | Phase 3 | Complete |
 | TODO-09 | Phase 3 | Pending |
 | TODO-10 | Phase 3 | Pending |
 | UX-01 | Phase 6 | Pending |

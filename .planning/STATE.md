@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 03-01-PLAN.md (Category CRUD API + Todo repository/service)
-last_updated: "2026-03-13T03:07:01.536Z"
-last_activity: "2026-03-13 — Plan 03-01 完了 (Category CRUD API 4エンドポイント + Todo repository/service layer)"
+stopped_at: Completed 03-02-PLAN.md (Todo CRUD routes + integration tests)
+last_updated: "2026-03-13T03:14:02Z"
+last_activity: 2026-03-13 — Plan 03-02 完了 (Todo CRUD API 6エンドポイント + 27 integration tests)
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 7
-  completed_plans: 5
-  percent: 71
+  completed_plans: 6
+  percent: 86
 ---
 
 # プロジェクトステート
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 ## 現在の位置
 
 Phase: 3 of 6 (Backend Todo API) — **進行中**
-Plan: 1 of 3 in current phase (03-01 完了)
-Status: Phase 3 Plan 01 complete, ready for Plan 02 (Todo routes)
-Last activity: 2026-03-13 — Plan 03-01 完了 (Category CRUD API 4エンドポイント + Todo repository/service layer)
+Plan: 2 of 3 in current phase (03-02 完了)
+Status: Phase 3 Plan 02 complete, ready for Plan 03 (Todo filtering/sorting)
+Last activity: 2026-03-13 — Plan 03-02 完了 (Todo CRUD API 6エンドポイント + 27 integration tests)
 
-Progress: [███████░░░] 71% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 1/3完了)
+Progress: [█████████░] 86% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 2/3完了)
 
 ## パフォーマンスメトリクス
 
@@ -48,9 +48,10 @@ Progress: [███████░░░] 71% (Phase 1: 2/2完了, Phase 2: 2/2
 | 02-backend-authentication-api | 02-01 | 8 min | 8 min |
 | 02-backend-authentication-api | 02-02 | 4 min | 6 min |
 | 03-backend-todo-api | 03-01 | 9 min | 9 min |
+| 03-backend-todo-api | 03-02 | 5 min | 7 min |
 
 **最近のトレンド:**
-- 直近5プラン: 5.75 min
+- 直近5プラン: 6.2 min
 - トレンド: 安定
 
 *各プラン完了後に更新*
@@ -83,6 +84,9 @@ Progress: [███████░░░] 71% (Phase 1: 2/2完了, Phase 2: 2/2
 - [03-01]: Pagination metadata { page, limit, total, hasNext, hasPrev } — explicit booleans for frontend convenience
 - [03-01]: Production DB used in category integration tests (same as auth.test.ts) — avoids in-memory injection complexity
 - [03-01]: bun-types dev dependency was missing (tsconfig referenced it, @types/bun was installed) — installed bun-types
+- [03-02]: PATCH /:id/toggle registered before PATCH /:id — Hono route matching order requires literal before wildcard
+- [03-02]: categoryRoutes added to app.ts in Plan 02 — was missing from production app (Plan 01 created route file but not app.ts)
+- [03-02]: dueAt refine: create uses !val||future check; update uses val===undefined||val===null||future — PATCH null=clear semantics
 
 ### 保留中のTodo
 
@@ -98,6 +102,6 @@ Progress: [███████░░░] 71% (Phase 1: 2/2完了, Phase 2: 2/2
 
 ## セッション継続性
 
-Last session: 2026-03-13T03:07:01.534Z
-Stopped at: Completed 03-01-PLAN.md (Category CRUD API + Todo repository/service)
-Resume file: .planning/phases/03-backend-todo-api/03-02-PLAN.md
+Last session: 2026-03-13T03:14:02Z
+Stopped at: Completed 03-02-PLAN.md (Todo CRUD routes + integration tests)
+Resume file: .planning/phases/03-backend-todo-api/03-03-PLAN.md
