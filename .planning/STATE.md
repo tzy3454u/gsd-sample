@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-backend-authentication-api-02-01-PLAN.md
-last_updated: "2026-03-13T01:22:35.695Z"
-last_activity: 2026-03-13 — Plan 02-01 完了 (register/login/logout/me エンドポイント + 統合テスト16件)
+stopped_at: Completed 02-backend-authentication-api-02-02-PLAN.md
+last_updated: "2026-03-13T01:30:21.356Z"
+last_activity: 2026-03-13 — Plan 02-02 完了 (GET /sessions + POST /sessions/:id/revoke + 統合テスト9件, Phase 2 全完了)
 progress:
   total_phases: 6
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 4
-  completed_plans: 3
-  percent: 75
+  completed_plans: 4
+  percent: 100
 ---
 
 # プロジェクトステート
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 ## 現在の位置
 
-Phase: 2 of 6 (Backend Authentication API) — **進行中**
-Plan: 1 of 2 in current phase (02-01 完了)
-Status: In progress
-Last activity: 2026-03-13 — Plan 02-01 完了 (register/login/logout/me エンドポイント + 統合テスト16件)
+Phase: 2 of 6 (Backend Authentication API) — **完了**
+Plan: 2 of 2 in current phase (02-02 完了)
+Status: Phase 2 complete, ready for Phase 3
+Last activity: 2026-03-13 — Plan 02-02 完了 (GET /sessions + POST /sessions/:id/revoke + 統合テスト9件)
 
-Progress: [████████░░] 75% (Phase 1: 2/2完了, Phase 2: 1/2完了)
+Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/2完了)
 
 ## パフォーマンスメトリクス
 
@@ -46,9 +46,10 @@ Progress: [████████░░] 75% (Phase 1: 2/2完了, Phase 2: 1/2
 | 01-foundation-db-setup | 01-01 | 6 min | 6 min |
 | 01-foundation-db-setup | 01-02 | 5 min | 5.5 min |
 | 02-backend-authentication-api | 02-01 | 8 min | 8 min |
+| 02-backend-authentication-api | 02-02 | 4 min | 6 min |
 
 **最近のトレンド:**
-- 直近5プラン: 6.3 min
+- 直近5プラン: 5.75 min
 - トレンド: 安定
 
 *各プラン完了後に更新*
@@ -72,6 +73,9 @@ Progress: [████████░░] 75% (Phase 1: 2/2完了, Phase 2: 1/2
 - [02-01]: loginRateLimiter uses try/catch around getConnInfo() — getConnInfo throws in MemoryStore test env
 - [02-01]: username stored in session on login/register — avoids extra DB query on GET /me
 - [02-01]: hono-sessions sends 2 set-cookie headers on session rotation — test helpers must use extractLastSessionCookie() to get the last (new) session ID
+- [02-02]: hono-sessions stores session data as _data[key]={value,flash} — session.repository.ts must read _data[key].value not top-level keys
+- [02-02]: sessionDb context injection pattern — test app sets c.set('sessionDb', testDb) to inject in-memory BunSqliteStore DB into repository functions
+- [02-02]: BunSqliteStore with Database(':memory:') for session tests — sessions table works in-memory, avoids production DB coupling
 
 ### 保留中のTodo
 
@@ -82,11 +86,11 @@ Progress: [████████░░] 75% (Phase 1: 2/2完了, Phase 2: 1/2
 - [Phase 2要注意 RESOLVED]: hono-sessions BunSqliteStore は動作確認済み。sessions テーブルが自動作成され app.db に共存
 - [Phase 2要注意 RESOLVED]: セッション有効期限スライド延長 — _extendAfter タイムスタンプ方式で実装完了
 - [Phase 2要注意 RESOLVED]: regenerateSession() は c.set("session_key_rotation", true) 経由 — 実装済み
-- [Phase 2 Plan 02要注意]: session.repository.ts の getUserSessions 等は BunSqliteStore 使用時のみ動作（MemoryStore の tests では sessions テーブルなし）。Plan 02 のテスト設計に注意
+- [Phase 2 Plan 02 RESOLVED]: session.repository.ts の getUserSessions 等は BunSqliteStore(:memory:) + sessionDb context injection パターンで解決済み
 - [Phase 6要注意]: Motion 12.x のReact 19対応状況は実装前に公式ドキュメント参照が必要
 
 ## セッション継続性
 
-Last session: 2026-03-13T01:21:20Z
-Stopped at: Completed 02-backend-authentication-api-02-01-PLAN.md
+Last session: 2026-03-13T01:30:21.353Z
+Stopped at: Completed 02-backend-authentication-api-02-02-PLAN.md
 Resume file: None

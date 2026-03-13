@@ -16,8 +16,8 @@
 - [x] **AUTH-05**: CSRF対策が実装されている（state-changing requestを保護）
 - [x] **AUTH-06**: ログイン成功時にセッションIDが再生成される（セッション固定攻撃防止）
 - [x] **AUTH-07**: セッションCookieにHttpOnly・Secure・SameSite属性が設定されている
-- [ ] **AUTH-08**: ユーザーがアクティブなセッション一覧を確認できる（デバイス別）
-- [ ] **AUTH-09**: ユーザーが特定のセッションを無効化できる
+- [x] **AUTH-08**: ユーザーがアクティブなセッション一覧を確認できる（デバイス別）
+- [x] **AUTH-09**: ユーザーが特定のセッションを無効化できる
 
 ### Todo Management
 
@@ -72,8 +72,8 @@
 | AUTH-05 | Phase 1 | Complete |
 | AUTH-06 | Phase 1 | Complete |
 | AUTH-07 | Phase 1 | Complete |
-| AUTH-08 | Phase 2 | Pending |
-| AUTH-09 | Phase 2 | Pending |
+| AUTH-08 | Phase 2 | Complete |
+| AUTH-09 | Phase 2 | Complete |
 | TODO-01 | Phase 3 | Pending |
 | TODO-02 | Phase 3 | Pending |
 | TODO-03 | Phase 3 | Pending |

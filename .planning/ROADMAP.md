@@ -13,7 +13,7 @@
 小数フェーズは数値順で前後の整数の間に配置されます。
 
 - [x] **Phase 1: Foundation & DB Setup** - プロジェクト基盤・DBスキーマ・セキュリティアーキテクチャを確立する
-- [ ] **Phase 2: Backend Authentication API** - 認証・セッション管理のAPIエンドポイントを実装する
+- [x] **Phase 2: Backend Authentication API** - 認証・セッション管理のAPIエンドポイントを実装する (completed 2026-03-13)
 - [ ] **Phase 3: Backend Todo API** - Todo CRUD・フィルタリング・ソートのAPIエンドポイントを実装する
 - [ ] **Phase 4: Frontend Foundation & Auth UI** - フロントエンド基盤と認証画面を構築し、バックエンドと統合する
 - [ ] **Phase 5: Frontend Todo UI** - Todo管理画面を構築し、APIと統合する
@@ -45,7 +45,7 @@ Plans:
   3. curlでログアウトリクエストを送るとセッションが無効化される
   4. curlでセッション一覧取得APIを呼ぶとデバイス別のアクティブセッション一覧が返る
   5. curlで特定セッション無効化APIを呼ぶとそのセッションが即座に無効化される
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [ ] 02-01-PLAN.md — Register/Login/Logout エンドポイント + 認証インフラ (AUTH-01, AUTH-02, AUTH-03)
 - [ ] 02-02-PLAN.md — セッション一覧・セッション無効化エンドポイント (AUTH-08, AUTH-09)
@@ -105,7 +105,7 @@ Plans:
 | フェーズ | プラン完了 | ステータス | 完了日 |
 |-------|----------------|--------|-----------|
 | 1. Foundation & DB Setup | 2/2 | Complete | 2026-03-12 |
-| 2. Backend Authentication API | 1/2 | In Progress|  |
+| 2. Backend Authentication API | 2/2 | Complete   | 2026-03-13 |
 | 3. Backend Todo API | 0/TBD | Not started | - |
 | 4. Frontend Foundation & Auth UI | 0/TBD | Not started | - |
 | 5. Frontend Todo UI | 0/TBD | Not started | - |
