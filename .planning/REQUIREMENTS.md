@@ -26,7 +26,7 @@
 - [ ] **TODO-03**: ユーザーがTodoを編集できる（タイトル・説明・期限・優先度・カテゴリ）
 - [ ] **TODO-04**: ユーザーがTodoを削除できる
 - [ ] **TODO-05**: ユーザーがTodoの完了/未完了を切り替えられる
-- [ ] **TODO-06**: ユーザーがTodoにカテゴリを設定できる
+- [x] **TODO-06**: ユーザーがTodoにカテゴリを設定できる
 - [ ] **TODO-07**: ユーザーがTodoに期限を設定できる
 - [ ] **TODO-08**: ユーザーがTodoに優先度（Low/Medium/High）を設定できる
 - [ ] **TODO-09**: ユーザーが完了/未完了でフィルタリングできる
@@ -79,7 +79,7 @@
 | TODO-03 | Phase 3 | Pending |
 | TODO-04 | Phase 3 | Pending |
 | TODO-05 | Phase 3 | Pending |
-| TODO-06 | Phase 3 | Pending |
+| TODO-06 | Phase 3 | Complete |
 | TODO-07 | Phase 3 | Pending |
 | TODO-08 | Phase 3 | Pending |
 | TODO-09 | Phase 3 | Pending |

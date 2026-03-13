@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Phase 3 context gathered
-last_updated: "2026-03-13T02:36:11.694Z"
-last_activity: "2026-03-13 — Plan 02-02 完了 (GET /sessions + POST /sessions/:id/revoke + 統合テスト9件)"
+stopped_at: Completed 03-01-PLAN.md (Category CRUD API + Todo repository/service)
+last_updated: "2026-03-13T03:07:01.536Z"
+last_activity: "2026-03-13 — Plan 03-01 完了 (Category CRUD API 4エンドポイント + Todo repository/service layer)"
 progress:
   total_phases: 6
   completed_phases: 2
-  total_plans: 4
-  completed_plans: 4
-  percent: 100
+  total_plans: 7
+  completed_plans: 5
+  percent: 71
 ---
 
 # プロジェクトステート
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 ## 現在の位置
 
-Phase: 2 of 6 (Backend Authentication API) — **完了**
-Plan: 2 of 2 in current phase (02-02 完了)
-Status: Phase 2 complete, ready for Phase 3
-Last activity: 2026-03-13 — Plan 02-02 完了 (GET /sessions + POST /sessions/:id/revoke + 統合テスト9件)
+Phase: 3 of 6 (Backend Todo API) — **進行中**
+Plan: 1 of 3 in current phase (03-01 完了)
+Status: Phase 3 Plan 01 complete, ready for Plan 02 (Todo routes)
+Last activity: 2026-03-13 — Plan 03-01 完了 (Category CRUD API 4エンドポイント + Todo repository/service layer)
 
-Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/2完了)
+Progress: [███████░░░] 71% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 1/3完了)
 
 ## パフォーマンスメトリクス
 
@@ -47,6 +47,7 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 | 01-foundation-db-setup | 01-02 | 5 min | 5.5 min |
 | 02-backend-authentication-api | 02-01 | 8 min | 8 min |
 | 02-backend-authentication-api | 02-02 | 4 min | 6 min |
+| 03-backend-todo-api | 03-01 | 9 min | 9 min |
 
 **最近のトレンド:**
 - 直近5プラン: 5.75 min
@@ -76,6 +77,12 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 - [02-02]: hono-sessions stores session data as _data[key]={value,flash} — session.repository.ts must read _data[key].value not top-level keys
 - [02-02]: sessionDb context injection pattern — test app sets c.set('sessionDb', testDb) to inject in-memory BunSqliteStore DB into repository functions
 - [02-02]: BunSqliteStore with Database(':memory:') for session tests — sessions table works in-memory, avoids production DB coupling
+- [03-01]: Full Category CRUD (PATCH+DELETE) implemented — avoids future plan to same file; complexity delta small
+- [03-01]: Category IDOR distinguishes NOT_FOUND vs FORBIDDEN — findCategoryById check after findCategoryByIdAndUser miss
+- [03-01]: Priority sort order=asc → high,medium,low (most urgent first); CASE high=1, medium=2, low=3
+- [03-01]: Pagination metadata { page, limit, total, hasNext, hasPrev } — explicit booleans for frontend convenience
+- [03-01]: Production DB used in category integration tests (same as auth.test.ts) — avoids in-memory injection complexity
+- [03-01]: bun-types dev dependency was missing (tsconfig referenced it, @types/bun was installed) — installed bun-types
 
 ### 保留中のTodo
 
@@ -91,6 +98,6 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 
 ## セッション継続性
 
-Last session: 2026-03-13T02:36:11.692Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-backend-todo-api/03-CONTEXT.md
+Last session: 2026-03-13T03:07:01.534Z
+Stopped at: Completed 03-01-PLAN.md (Category CRUD API + Todo repository/service)
+Resume file: .planning/phases/03-backend-todo-api/03-02-PLAN.md
