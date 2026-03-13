@@ -61,7 +61,11 @@ Plans:
   4. curlでTodo削除APIを呼ぶとそのTodoが削除され、一覧から消える
   5. curlで完了切り替えAPIを呼ぶとTodoの完了/未完了状態がトグルされる
   6. curlでフィルタリング・ソートパラメータ付きでリクエストすると絞り込まれた結果が返る
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 03-01-PLAN.md — Category CRUD API + Todo repository/service foundation (TODO-06)
+- [ ] 03-02-PLAN.md — Todo CRUD + toggle routes, app.ts registration, integration tests (TODO-01, TODO-02, TODO-03, TODO-04, TODO-05, TODO-07, TODO-08)
+- [ ] 03-03-PLAN.md — Todo filtering/sorting/pagination + full regression tests (TODO-02, TODO-06, TODO-09, TODO-10)
 
 ### Phase 4: Frontend Foundation & Auth UI
 **Goal**: フロントエンド基盤を構築し、バックエンドの認証機能をブラウザから使えるUIとして提供する
@@ -106,7 +110,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & DB Setup | 2/2 | Complete | 2026-03-12 |
 | 2. Backend Authentication API | 2/2 | Complete   | 2026-03-13 |
-| 3. Backend Todo API | 0/TBD | Not started | - |
+| 3. Backend Todo API | 0/3 | Not started | - |
 | 4. Frontend Foundation & Auth UI | 0/TBD | Not started | - |
 | 5. Frontend Todo UI | 0/TBD | Not started | - |
 | 6. Rich UI & UX Polish | 0/TBD | Not started | - |
