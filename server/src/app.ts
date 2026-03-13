@@ -4,6 +4,8 @@ import { sessionConfig, slidingSessionMiddleware } from './middleware/session';
 import { csrfMiddleware } from './middleware/csrf';
 import routes from './routes/index';
 import authRoutes from './routes/auth';
+import todoRoutes from './routes/todos';
+import categoryRoutes from './routes/categories';
 
 const app = new Hono();
 
@@ -22,7 +24,11 @@ app.use('/api/*', csrfMiddleware);
 // 5. 認証ルート
 app.route('/api/v1/auth', authRoutes);
 
-// 6. その他のルート
+// 6. Todo・カテゴリルート
+app.route('/api/v1/todos', todoRoutes);
+app.route('/api/v1/categories', categoryRoutes);
+
+// 7. その他のルート
 app.route('/api/v1', routes);
 
 export default app;
