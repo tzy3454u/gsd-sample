@@ -1,52 +1,50 @@
-import { Outlet, useNavigate } from 'react-router';
-import { useAuth, useLogout } from '../hooks/useAuth';
+import { Outlet } from 'react-router';
+import { useUiStore } from '../stores/uiStore';
+import { UserMenu } from '../components/ui/UserMenu';
+import { SessionList } from '../components/auth/SessionList';
 
 export function AppLayout() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const logout = useLogout();
-
-  const handleLogout = () => {
-    logout.mutate(undefined, {
-      onSuccess: () => navigate('/login', { replace: true }),
-    });
-  };
+  const sessionModalOpen = useUiStore((s) => s.sessionModalOpen);
+  const setSessionModalOpen = useUiStore((s) => s.setSessionModalOpen);
 
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 px-4 py-3">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <span className="text-lg font-semibold text-gray-800">Todo App</span>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-600">{user?.username}</span>
-            <button
-              onClick={handleLogout}
-              disabled={logout.isPending}
-              className="text-gray-500 hover:text-gray-700 disabled:opacity-50 transition-colors"
-              title="ログアウト"
-              aria-label="ログアウト"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                />
-              </svg>
-            </button>
-          </div>
+          <span className="text-lg font-semibold text-gray-900">Todo App</span>
+          <UserMenu />
         </div>
       </header>
       <main className="max-w-4xl mx-auto">
         <Outlet />
       </main>
+
+      {sessionModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40">
+          <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg max-h-[80vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-gray-900">セッション管理</h2>
+              <button
+                onClick={() => setSessionModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+                aria-label="閉じる"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <SessionList />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
