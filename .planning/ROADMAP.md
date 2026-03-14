@@ -93,7 +93,10 @@ Plans:
   3. ユーザーがTodoを削除でき、削除後すぐに一覧から消える
   4. ユーザーがチェックボックスをクリックしてTodoの完了/未完了を切り替えられる
   5. ユーザーが完了/未完了フィルターおよび期限順・優先度順ソートを操作できる
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 05-01-PLAN.md — Todo APIクライアント + TanStack Queryフック + TodoList/TodoItem/TodoCreateInputコンポーネント (TODO-01, TODO-02, TODO-05, TODO-09, TODO-10)
+- [ ] 05-02-PLAN.md — TodoEditModal + DashboardPage統合 + ブラウザ検証チェックポイント (TODO-03, TODO-04, TODO-06, TODO-07, TODO-08)
 
 ### Phase 6: Rich UI & UX Polish
 **Goal**: アニメーション・楽観的UI更新を実装し、「リッチなUI・アニメーション充実」の要件を満たすプロダクト品質の体験を提供する
@@ -116,5 +119,5 @@ Plans:
 | 2. Backend Authentication API | 2/2 | Complete   | 2026-03-13 |
 | 3. Backend Todo API | 3/3 | Complete   | 2026-03-13 |
 | 4. Frontend Foundation & Auth UI | 3/3 | Complete   | 2026-03-14 |
-| 5. Frontend Todo UI | 0/TBD | Not started | - |
+| 5. Frontend Todo UI | 0/2 | Planning complete | - |
 | 6. Rich UI & UX Polish | 0/TBD | Not started | - |
