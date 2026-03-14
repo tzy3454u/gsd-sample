@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-14T06:15:43.420Z"
-last_activity: "2026-03-14 — Plan 05-01 完了 (Task 1: API client/hooks/uiStore, Task 2: TodoCreateInput/TodoItem/TodoList + 15テスト)"
+status: completed
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-03-14T06:50:00.000Z"
+last_activity: "2026-03-14 — Plan 05-02 完了 (Task 1: TodoEditModal+DashboardPage統合+7テスト, Task 2: Playwright全9ステップブラウザ検証approved)"
 progress:
   total_phases: 6
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 12
-  completed_plans: 11
-  percent: 92
+  completed_plans: 12
+  percent: 100
 ---
 
 # プロジェクトステート
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 ## 現在の位置
 
-Phase: 5 of 6 (Frontend Todo UI) — **進行中**
-Plan: 1 of 2 in current phase (05-01 完了)
-Status: Plan 05-01 complete — todosApi/categoriesApi, 8 TanStack Query hooks, uiStore extended, TodoCreateInput/TodoItem/TodoList components, 33 unit tests passing.
-Last activity: 2026-03-14 — Plan 05-01 完了 (Task 1: API client/hooks/uiStore, Task 2: TodoCreateInput/TodoItem/TodoList + 15テスト)
+Phase: 5 of 6 (Frontend Todo UI) — **完了**
+Plan: 2 of 2 in current phase (05-02 完了)
+Status: Plan 05-02 complete — TodoEditModal (全フィールド編集+カテゴリインライン作成+削除確認), DashboardPage全面置き換え, 7ユニットテスト, Playwright全9ステップブラウザ検証合格。Phase 5完了。
+Last activity: 2026-03-14 — Plan 05-02 完了 (Task 1: TodoEditModal+DashboardPage統合+7テスト, Task 2: Playwright全9ステップブラウザ検証approved)
 
-Progress: [█████████░] 92% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 3/3完了, Phase 5: 1/2完了)
+Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 3/3完了, Phase 5: 2/2完了)
 
 ## パフォーマンスメトリクス
 
@@ -54,6 +54,7 @@ Progress: [█████████░] 92% (Phase 1: 2/2完了, Phase 2: 2/2
 | 04-frontend-foundation-auth-ui | 04-02 | 3 min | 3.5 min |
 | 04-frontend-foundation-auth-ui | 04-03 | 5 min | 4 min |
 | 05-frontend-todo-ui | 05-01 | 3 min | 3 min |
+| 05-frontend-todo-ui | 05-02 | 10 min | 6.5 min |
 
 **最近のトレンド:**
 - 直近5プラン: 6.2 min
@@ -108,6 +109,10 @@ Progress: [█████████░] 92% (Phase 1: 2/2完了, Phase 2: 2/2
 - [05-01]: useRef instead of e.currentTarget for input clear in TodoCreateInput — e.currentTarget becomes null after async mutation callback
 - [05-01]: TodoList pagination not implemented — limit=20 default sufficient for phase 5 scope (RESEARCH.md recommendation)
 - [05-01]: TODOS_QUERY_KEY = ['todos'] as const, invalidateQueries with prefix key to clear all todo query variants
+- [05-02]: TodoEditModal fetches individual todo via useQuery([...TODOS_QUERY_KEY, todoId]) — filter-state-independent fresh data
+- [05-02]: z-40 for TodoEditModal, z-50 for ConfirmDialog — prevents z-index conflict when delete confirm appears over edit modal
+- [05-02]: datetime-local string converted to ISO 8601 via new Date().toISOString() before PATCH — server requires ISO format
+- [05-02]: categoryId null always explicitly sent in PATCH body — server skips key if absent, null = category clear semantic
 
 ### 保留中のTodo
 
@@ -123,6 +128,6 @@ Progress: [█████████░] 92% (Phase 1: 2/2完了, Phase 2: 2/2
 
 ## セッション継続性
 
-Last session: 2026-03-14T06:15:43.418Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-03-14T06:50:00.000Z
+Stopped at: Completed 05-02-PLAN.md
 Resume file: None

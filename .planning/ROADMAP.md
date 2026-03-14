@@ -16,7 +16,7 @@
 - [x] **Phase 2: Backend Authentication API** - 認証・セッション管理のAPIエンドポイントを実装する (completed 2026-03-13)
 - [x] **Phase 3: Backend Todo API** - Todo CRUD・フィルタリング・ソートのAPIエンドポイントを実装する (completed 2026-03-13)
 - [x] **Phase 4: Frontend Foundation & Auth UI** - フロントエンド基盤と認証画面を構築し、バックエンドと統合する (completed 2026-03-14)
-- [ ] **Phase 5: Frontend Todo UI** - Todo管理画面を構築し、APIと統合する
+- [x] **Phase 5: Frontend Todo UI** - Todo管理画面を構築し、APIと統合する (completed 2026-03-14)
 - [ ] **Phase 6: Rich UI & UX Polish** - アニメーション・楽観的UI更新でリッチな体験を完成させる
 
 ## フェーズ詳細
@@ -93,7 +93,7 @@ Plans:
   3. ユーザーがTodoを削除でき、削除後すぐに一覧から消える
   4. ユーザーがチェックボックスをクリックしてTodoの完了/未完了を切り替えられる
   5. ユーザーが完了/未完了フィルターおよび期限順・優先度順ソートを操作できる
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [ ] 05-01-PLAN.md — Todo APIクライアント + TanStack Queryフック + TodoList/TodoItem/TodoCreateInputコンポーネント (TODO-01, TODO-02, TODO-05, TODO-09, TODO-10)
 - [ ] 05-02-PLAN.md — TodoEditModal + DashboardPage統合 + ブラウザ検証チェックポイント (TODO-03, TODO-04, TODO-06, TODO-07, TODO-08)
@@ -119,5 +119,5 @@ Plans:
 | 2. Backend Authentication API | 2/2 | Complete   | 2026-03-13 |
 | 3. Backend Todo API | 3/3 | Complete   | 2026-03-13 |
 | 4. Frontend Foundation & Auth UI | 3/3 | Complete   | 2026-03-14 |
-| 5. Frontend Todo UI | 1/2 | In Progress|  |
+| 5. Frontend Todo UI | 2/2 | Complete   | 2026-03-14 |
 | 6. Rich UI & UX Polish | 0/TBD | Not started | - |
