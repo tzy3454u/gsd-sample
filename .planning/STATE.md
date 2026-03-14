@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Completed 04-frontend-foundation-auth-ui 04-01-PLAN.md
-last_updated: "2026-03-14T04:45:02Z"
-last_activity: 2026-03-14 — Plan 04-01 完了 (React 19 + Vite 6 + Tailwind v4 scaffold, CSRF-aware API client, TanStack Query auth hooks, React Router v7 protected routes)
+status: completed
+stopped_at: Completed 04-frontend-foundation-auth-ui 04-02-PLAN.md
+last_updated: "2026-03-14T04:53:09.342Z"
+last_activity: 2026-03-14 — Plan 04-02 完了 (LoginForm/RegisterForm with RHF+Zod, LoginPage tab switching, 13 unit tests passing)
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 10
-  completed_plans: 8
-  percent: 80
+  completed_plans: 9
+  percent: 90
 ---
 
 # プロジェクトステート
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 ## 現在の位置
 
 Phase: 4 of 6 (Frontend Foundation & Auth UI) — **進行中**
-Plan: 1 of 3 in current phase (04-01 完了)
-Status: Phase 4 Plan 01 complete — Vite + React 19 + Tailwind v4 scaffold, CSRF-aware API client, TanStack Query auth hooks, React Router v7 protected routes
-Last activity: 2026-03-14 — Plan 04-01 完了 (React 19 + Vite 6 + Tailwind v4 scaffold, CSRF-aware API client, TanStack Query auth hooks, React Router v7 protected routes)
+Plan: 2 of 3 in current phase (04-02 完了)
+Status: Phase 4 Plan 02 complete — LoginForm/RegisterForm with RHF+Zod validation, LoginPage tab switching, 13 unit tests passing
+Last activity: 2026-03-14 — Plan 04-02 完了 (LoginForm/RegisterForm with RHF+Zod, LoginPage tab switching, 13 unit tests passing)
 
-Progress: [████████░░] 80% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 1/3進行中)
+Progress: [█████████░] 90% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 2/3進行中)
 
 ## パフォーマンスメトリクス
 
@@ -51,6 +51,7 @@ Progress: [████████░░] 80% (Phase 1: 2/2完了, Phase 2: 2/2
 | 03-backend-todo-api | 03-02 | 5 min | 7 min |
 | 03-backend-todo-api | 03-03 | 4 min | 6.3 min |
 | 04-frontend-foundation-auth-ui | 04-01 | 4 min | 4 min |
+| 04-frontend-foundation-auth-ui | 04-02 | 3 min | 3.5 min |
 
 **最近のトレンド:**
 - 直近5プラン: 6.2 min
@@ -95,6 +96,10 @@ Progress: [████████░░] 80% (Phase 1: 2/2完了, Phase 2: 2/2
 - [04-01]: useAuth uses staleTime:Infinity + retry:false to avoid 401 retry loops on unauthenticated pages
 - [04-01]: clearCsrfCache() called after login/register to handle session regeneration token invalidation
 - [04-01]: zod@3 (not v4) — @hookform/resolvers type compatibility issue with zod v4 reported
+- [04-02]: Login schema uses min(1) only — server handles auth-specific validation (username/password correctness)
+- [04-02]: Register schema mirrors server validation exactly: min(3)/max(30) + regex, min(8) + letters + digits
+- [04-02]: getByLabelText exact string required — regex /パスワード/i matches aria-label on toggle button too
+- [04-02]: Validation test triggers via form submit — mode:onChange only fires on change events, not initial empty state
 
 ### 保留中のTodo
 
@@ -110,6 +115,6 @@ Progress: [████████░░] 80% (Phase 1: 2/2完了, Phase 2: 2/2
 
 ## セッション継続性
 
-Last session: 2026-03-14T04:45:02Z
-Stopped at: Completed 04-frontend-foundation-auth-ui 04-01-PLAN.md
-Resume file: .planning/phases/04-frontend-foundation-auth-ui/04-02-PLAN.md
+Last session: 2026-03-14T04:53:09.340Z
+Stopped at: Completed 04-frontend-foundation-auth-ui 04-02-PLAN.md
+Resume file: .planning/phases/04-frontend-foundation-auth-ui/04-03-PLAN.md
