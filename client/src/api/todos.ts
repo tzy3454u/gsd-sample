@@ -90,6 +90,12 @@ export const todosApi = {
     if (!res.ok) throw await res.json();
     return res.json() as Promise<Todo>;
   },
+
+  get: async (id: number): Promise<Todo> => {
+    const res = await apiFetch(`/todos/${id}`);
+    if (!res.ok) throw await res.json();
+    return res.json() as Promise<Todo>;
+  },
 };
 
 export const categoriesApi = {
