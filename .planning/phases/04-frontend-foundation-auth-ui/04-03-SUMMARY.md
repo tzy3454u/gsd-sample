@@ -63,7 +63,7 @@ completed: 2026-03-14
 - **所要時間:** 3 min
 - **開始:** 2026-03-14T04:55:00Z
 - **完了:** 2026-03-14T04:58:13Z
-- **タスク:** 1 of 2 (Task 2 is checkpoint:human-verify)
+- **タスク:** 2 of 2 (Task 1: implementation, Task 2: browser verification checkpoint — approved)
 - **変更ファイル:** 6
 
 ## 成果
@@ -81,7 +81,9 @@ completed: 2026-03-14
 
 1. **Task 1: セッション管理フック + セッション一覧 + 確認ダイアログ + ユーザーメニュー** - `8091719` (feat)
 
-**Plan metadata:** (pending — awaiting checkpoint completion)
+2. **Task 2: ブラウザで認証フロー全体を検証** - checkpoint:human-verify (approved by user)
+
+**Plan metadata:** `99373da` (docs: complete session management UI plan)
 
 _備考: TDDタスクはRED→GREEN→修正のサイクルで実装（Test 1のgetByText→getAllByText修正）_
 
@@ -127,9 +129,9 @@ _備考: TDDタスクはRED→GREEN→修正のサイクルで実装（Test 1の
 
 ## 次フェーズの準備状況
 
-- Phase 4 完全なAuth UI完成（Task 2 checkpoint承認待ち）
+- Phase 4 完全なAuth UI完成（ブラウザ検証承認済み）
 - Phase 5 (Todo UI) は AppLayout/SessionList/UserMenu をそのまま利用可能
-- ブラウザ検証でのフル認証フロー確認が必要（Task 2 checkpoint）
+- 登録→ログイン→ログアウト→セッション管理の全フローがブラウザで確認済み
 
 ---
 *Phase: 04-frontend-foundation-auth-ui*
