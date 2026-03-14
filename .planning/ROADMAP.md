@@ -15,7 +15,7 @@
 - [x] **Phase 1: Foundation & DB Setup** - プロジェクト基盤・DBスキーマ・セキュリティアーキテクチャを確立する
 - [x] **Phase 2: Backend Authentication API** - 認証・セッション管理のAPIエンドポイントを実装する (completed 2026-03-13)
 - [x] **Phase 3: Backend Todo API** - Todo CRUD・フィルタリング・ソートのAPIエンドポイントを実装する (completed 2026-03-13)
-- [ ] **Phase 4: Frontend Foundation & Auth UI** - フロントエンド基盤と認証画面を構築し、バックエンドと統合する
+- [x] **Phase 4: Frontend Foundation & Auth UI** - フロントエンド基盤と認証画面を構築し、バックエンドと統合する (completed 2026-03-14)
 - [ ] **Phase 5: Frontend Todo UI** - Todo管理画面を構築し、APIと統合する
 - [ ] **Phase 6: Rich UI & UX Polish** - アニメーション・楽観的UI更新でリッチな体験を完成させる
 
@@ -77,7 +77,7 @@ Plans:
   3. ユーザーがどのページからでもログアウトボタンを押してログアウトできる
   4. ユーザーがアクティブなセッション一覧をデバイス別に確認し、特定セッションを無効化できる
   5. 認証が必要なページへの未認証アクセスがログインページにリダイレクトされる
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
 - [ ] 04-01-PLAN.md — Viteスキャフォールド + APIクライアント(CSRF対応) + ルーティング基盤 + テストインフラ
 - [ ] 04-02-PLAN.md — ログイン/登録フォーム (RHF+Zod) + LoginPageタブ切り替え + ユニットテスト
@@ -115,6 +115,6 @@ Plans:
 | 1. Foundation & DB Setup | 2/2 | Complete | 2026-03-12 |
 | 2. Backend Authentication API | 2/2 | Complete   | 2026-03-13 |
 | 3. Backend Todo API | 3/3 | Complete   | 2026-03-13 |
-| 4. Frontend Foundation & Auth UI | 2/3 | In Progress|  |
+| 4. Frontend Foundation & Auth UI | 3/3 | Complete   | 2026-03-14 |
 | 5. Frontend Todo UI | 0/TBD | Not started | - |
 | 6. Rich UI & UX Polish | 0/TBD | Not started | - |

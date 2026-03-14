@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 04-frontend-foundation-auth-ui 04-02-PLAN.md
-last_updated: "2026-03-14T04:53:09.342Z"
-last_activity: 2026-03-14 — Plan 04-02 完了 (LoginForm/RegisterForm with RHF+Zod, LoginPage tab switching, 13 unit tests passing)
+stopped_at: "Checkpoint: Task 2 human-verify in 04-03-PLAN.md"
+last_updated: "2026-03-14T04:58:21.284Z"
+last_activity: 2026-03-14 — Plan 04-03 Task 1完了 (useSessions/useRevokeSession, SessionList, ConfirmDialog, UserMenu, AppLayout更新, 18テスト通過) — checkpoint:human-verify 待ち
 progress:
   total_phases: 6
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 10
-  completed_plans: 9
-  percent: 90
+  completed_plans: 10
+  percent: 100
 ---
 
 # プロジェクトステート
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 ## 現在の位置
 
-Phase: 4 of 6 (Frontend Foundation & Auth UI) — **進行中**
-Plan: 2 of 3 in current phase (04-02 完了)
-Status: Phase 4 Plan 02 complete — LoginForm/RegisterForm with RHF+Zod validation, LoginPage tab switching, 13 unit tests passing
-Last activity: 2026-03-14 — Plan 04-02 完了 (LoginForm/RegisterForm with RHF+Zod, LoginPage tab switching, 13 unit tests passing)
+Phase: 4 of 6 (Frontend Foundation & Auth UI) — **checkpoint待ち**
+Plan: 3 of 3 in current phase (04-03 Task 1完了、checkpoint:human-verify 待ち)
+Status: Phase 4 Plan 03 Task 1 complete — useSessions/useRevokeSession hooks, SessionList (date-fns/ja), ConfirmDialog, UserMenu, AppLayout updated, 18 unit tests passing. Awaiting browser verification checkpoint.
+Last activity: 2026-03-14 — Plan 04-03 Task 1完了 (useSessions/useRevokeSession, SessionList, ConfirmDialog, UserMenu, AppLayout更新, 18テスト通過)
 
-Progress: [█████████░] 90% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 2/3進行中)
+Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 3/3進行中)
 
 ## パフォーマンスメトリクス
 
@@ -100,6 +100,9 @@ Progress: [█████████░] 90% (Phase 1: 2/2完了, Phase 2: 2/2
 - [04-02]: Register schema mirrors server validation exactly: min(3)/max(30) + regex, min(8) + letters + digits
 - [04-02]: getByLabelText exact string required — regex /パスワード/i matches aria-label on toggle button too
 - [04-02]: Validation test triggers via form submit — mode:onChange only fires on change events, not initial empty state
+- [04-03]: getAllByText used in SessionList tests — both sessions render same label pattern (作成:/最終アクセス:), getByText throws multiple match error
+- [04-03]: revokeTarget: string | null drives ConfirmDialog open prop — null=closed, sessionId=open (no separate boolean)
+- [04-03]: UserMenu uses useRef + mousedown listener for outside-click dismiss (consistent with standard React pattern)
 
 ### 保留中のTodo
 
@@ -115,6 +118,6 @@ Progress: [█████████░] 90% (Phase 1: 2/2完了, Phase 2: 2/2
 
 ## セッション継続性
 
-Last session: 2026-03-14T04:53:09.340Z
-Stopped at: Completed 04-frontend-foundation-auth-ui 04-02-PLAN.md
-Resume file: .planning/phases/04-frontend-foundation-auth-ui/04-03-PLAN.md
+Last session: 2026-03-14T04:58:21.282Z
+Stopped at: Checkpoint: Task 2 human-verify in 04-03-PLAN.md
+Resume file: .planning/phases/04-frontend-foundation-auth-ui/04-03-PLAN.md (Task 2: checkpoint:human-verify)
