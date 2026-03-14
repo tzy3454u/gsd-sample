@@ -77,7 +77,11 @@ Plans:
   3. ユーザーがどのページからでもログアウトボタンを押してログアウトできる
   4. ユーザーがアクティブなセッション一覧をデバイス別に確認し、特定セッションを無効化できる
   5. 認証が必要なページへの未認証アクセスがログインページにリダイレクトされる
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 04-01-PLAN.md — Viteスキャフォールド + APIクライアント(CSRF対応) + ルーティング基盤 + テストインフラ
+- [ ] 04-02-PLAN.md — ログイン/登録フォーム (RHF+Zod) + LoginPageタブ切り替え + ユニットテスト
+- [ ] 04-03-PLAN.md — セッション管理UI + ユーザーメニュー + ブラウザ検証チェックポイント
 
 ### Phase 5: Frontend Todo UI
 **Goal**: バックエンドのTodo APIをブラウザから使えるUIとして提供し、全CRUD操作・フィルタリング・ソートを画面から実行できる状態にする
@@ -111,6 +115,6 @@ Plans:
 | 1. Foundation & DB Setup | 2/2 | Complete | 2026-03-12 |
 | 2. Backend Authentication API | 2/2 | Complete   | 2026-03-13 |
 | 3. Backend Todo API | 3/3 | Complete   | 2026-03-13 |
-| 4. Frontend Foundation & Auth UI | 0/TBD | Not started | - |
+| 4. Frontend Foundation & Auth UI | 0/3 | Not started | - |
 | 5. Frontend Todo UI | 0/TBD | Not started | - |
 | 6. Rich UI & UX Polish | 0/TBD | Not started | - |
