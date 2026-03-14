@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Phase 4 context gathered
-last_updated: "2026-03-13T06:31:46.434Z"
-last_activity: 2026-03-13 — Plan 03-03 完了 (Todo filtering/sorting/pagination + 19 tests, 100 total)
+stopped_at: Completed 04-frontend-foundation-auth-ui 04-01-PLAN.md
+last_updated: "2026-03-14T04:45:02Z"
+last_activity: 2026-03-14 — Plan 04-01 完了 (React 19 + Vite 6 + Tailwind v4 scaffold, CSRF-aware API client, TanStack Query auth hooks, React Router v7 protected routes)
 progress:
   total_phases: 6
   completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
+  total_plans: 10
+  completed_plans: 8
+  percent: 80
 ---
 
 # プロジェクトステート
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 ## 現在の位置
 
-Phase: 3 of 6 (Backend Todo API) — **完了**
-Plan: 3 of 3 in current phase (03-03 完了)
-Status: Phase 3 complete — all 10 TODO requirements verified by passing tests
-Last activity: 2026-03-13 — Plan 03-03 完了 (Todo filtering/sorting/pagination + 19 tests, 100 total)
+Phase: 4 of 6 (Frontend Foundation & Auth UI) — **進行中**
+Plan: 1 of 3 in current phase (04-01 完了)
+Status: Phase 4 Plan 01 complete — Vite + React 19 + Tailwind v4 scaffold, CSRF-aware API client, TanStack Query auth hooks, React Router v7 protected routes
+Last activity: 2026-03-14 — Plan 04-01 完了 (React 19 + Vite 6 + Tailwind v4 scaffold, CSRF-aware API client, TanStack Query auth hooks, React Router v7 protected routes)
 
-Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了)
+Progress: [████████░░] 80% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 1/3進行中)
 
 ## パフォーマンスメトリクス
 
@@ -50,6 +50,7 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 | 03-backend-todo-api | 03-01 | 9 min | 9 min |
 | 03-backend-todo-api | 03-02 | 5 min | 7 min |
 | 03-backend-todo-api | 03-03 | 4 min | 6.3 min |
+| 04-frontend-foundation-auth-ui | 04-01 | 4 min | 4 min |
 
 **最近のトレンド:**
 - 直近5プラン: 6.2 min
@@ -89,6 +90,11 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 - [03-02]: categoryRoutes added to app.ts in Plan 02 — was missing from production app (Plan 01 created route file but not app.ts)
 - [03-02]: dueAt refine: create uses !val||future check; update uses val===undefined||val===null||future — PATCH null=clear semantics
 - [03-03]: zValidator('query') on GET /todos — z.coerce.number() for numeric params; query passed directly to listTodos() as types align
+- [04-01]: API_BASE is http://localhost:3000/api/v1 — no Vite proxy, CORS already configured on server for localhost:5173
+- [04-01]: Tailwind v4 CSS-first: @import 'tailwindcss' in index.css, no tailwind.config.js required
+- [04-01]: useAuth uses staleTime:Infinity + retry:false to avoid 401 retry loops on unauthenticated pages
+- [04-01]: clearCsrfCache() called after login/register to handle session regeneration token invalidation
+- [04-01]: zod@3 (not v4) — @hookform/resolvers type compatibility issue with zod v4 reported
 
 ### 保留中のTodo
 
@@ -104,6 +110,6 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 
 ## セッション継続性
 
-Last session: 2026-03-13T06:31:46.432Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-frontend-foundation-auth-ui/04-CONTEXT.md
+Last session: 2026-03-14T04:45:02Z
+Stopped at: Completed 04-frontend-foundation-auth-ui 04-01-PLAN.md
+Resume file: .planning/phases/04-frontend-foundation-auth-ui/04-02-PLAN.md
