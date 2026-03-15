@@ -35,7 +35,7 @@
 ### User Experience
 
 - [ ] **UX-01**: UIにアニメーション・トランジションが実装されている（完了チェック、リスト操作など）
-- [ ] **UX-02**: APIレスポンス前にUIが即時更新される（楽観的UI更新）
+- [x] **UX-02**: APIレスポンス前にUIが即時更新される（楽観的UI更新）
 
 ## v2 要件
 
@@ -85,7 +85,7 @@
 | TODO-09 | Phase 3 | Complete |
 | TODO-10 | Phase 3 | Complete |
 | UX-01 | Phase 6 | Pending |
-| UX-02 | Phase 6 | Pending |
+| UX-02 | Phase 6 | Complete |
 
 **カバレッジ:**
 - v1要件: 合計21

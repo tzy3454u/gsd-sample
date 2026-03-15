@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-03-14T07:04:34.758Z"
-last_activity: "2026-03-14 — Plan 05-02 完了 (Task 1: TodoEditModal+DashboardPage統合+7テスト, Task 2: Playwright全9ステップブラウザ検証approved)"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-03-15T04:00:41.841Z"
+last_activity: "2026-03-15 — Plan 06-01 完了 (Task 1: useTodos.ts全4 mutation楽観的更新+Sonner Toaster+6テスト TDD)"
 progress:
   total_phases: 6
   completed_phases: 5
-  total_plans: 12
-  completed_plans: 12
-  percent: 100
+  total_plans: 14
+  completed_plans: 13
+  percent: 93
 ---
 
 # プロジェクトステート
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 ## 現在の位置
 
-Phase: 5 of 6 (Frontend Todo UI) — **完了**
-Plan: 2 of 2 in current phase (05-02 完了)
-Status: Plan 05-02 complete — TodoEditModal (全フィールド編集+カテゴリインライン作成+削除確認), DashboardPage全面置き換え, 7ユニットテスト, Playwright全9ステップブラウザ検証合格。Phase 5完了。
-Last activity: 2026-03-14 — Plan 05-02 完了 (Task 1: TodoEditModal+DashboardPage統合+7テスト, Task 2: Playwright全9ステップブラウザ検証approved)
+Phase: 6 of 6 (Rich UI & UX Polish) — **進行中**
+Plan: 1 of 2 in current phase (06-01 完了)
+Status: Plan 06-01 complete — useTodos.ts全4 mutationにonMutate/onError/onSettled楽観的更新パターン実装、Sonner Toaster追加、TDD 6テスト全パス。
+Last activity: 2026-03-15 — Plan 06-01 完了 (Task 1: useTodos.ts楽観的更新+AppLayout Toaster+useTodos.test.tsx 6テスト TDD)
 
-Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 3/3完了, Phase 5: 2/2完了)
+Progress: [█████████░] 93% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 3/3完了, Phase 5: 2/2完了, Phase 6: 1/2進行中)
 
 ## パフォーマンスメトリクス
 
@@ -55,6 +55,7 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 | 04-frontend-foundation-auth-ui | 04-03 | 5 min | 4 min |
 | 05-frontend-todo-ui | 05-01 | 3 min | 3 min |
 | 05-frontend-todo-ui | 05-02 | 10 min | 6.5 min |
+| 06-rich-ui-ux-polish | 06-01 | 3 min | 3 min |
 
 **最近のトレンド:**
 - 直近5プラン: 6.2 min
@@ -113,6 +114,9 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 - [05-02]: z-40 for TodoEditModal, z-50 for ConfirmDialog — prevents z-index conflict when delete confirm appears over edit modal
 - [05-02]: datetime-local string converted to ISO 8601 via new Date().toISOString() before PATCH — server requires ISO format
 - [05-02]: categoryId null always explicitly sent in PATCH body — server skips key if absent, null = category clear semantic
+- [06-01]: getQueriesData/setQueriesData (plural) used for prefix-match cache operations — useTodos stores cache under ['todos', params] requiring prefix match, not exact match
+- [06-01]: onSettled replaces onSuccess for invalidateQueries — ensures server sync even on error path
+- [06-01]: npm install --no-workspaces used — bun drizzle-kit workspace: protocol in node_modules interferes with npm workspace install
 
 ### 保留中のTodo
 
@@ -124,10 +128,10 @@ Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/
 - [Phase 2要注意 RESOLVED]: セッション有効期限スライド延長 — _extendAfter タイムスタンプ方式で実装完了
 - [Phase 2要注意 RESOLVED]: regenerateSession() は c.set("session_key_rotation", true) 経由 — 実装済み
 - [Phase 2 Plan 02 RESOLVED]: session.repository.ts の getUserSessions 等は BunSqliteStore(:memory:) + sessionDb context injection パターンで解決済み
-- [Phase 6要注意]: Motion 12.x のReact 19対応状況は実装前に公式ドキュメント参照が必要
+- [Phase 6要注意 RESOLVED]: Motion 12.x のReact 19対応状況は実装前に公式ドキュメント参照が必要 — motion ^12.0.0インストール済み、React 19対応確認済み
 
 ## セッション継続性
 
-Last session: 2026-03-14T06:50:00.000Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-03-15T04:00:41.838Z
+Stopped at: Completed 06-01-PLAN.md
 Resume file: None
