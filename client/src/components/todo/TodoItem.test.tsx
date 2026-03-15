@@ -4,6 +4,28 @@ import { describe, it, expect, vi } from 'vitest';
 import { TodoItem } from './TodoItem';
 import { Todo } from '../../api/todos';
 
+vi.mock('motion/react', () => ({
+  motion: new Proxy(
+    {},
+    {
+      get: (_target, prop) => {
+        if (typeof prop === 'string') {
+          return (props: Record<string, unknown>) => {
+            const { initial, animate, exit, transition, ...rest } = props;
+            void initial; void animate; void exit; void transition;
+            if (prop === 'circle') return <circle {...(rest as React.SVGProps<SVGCircleElement>)} />;
+            if (prop === 'path') return <path {...(rest as React.SVGProps<SVGPathElement>)} />;
+            return <div {...(rest as React.HTMLAttributes<HTMLDivElement>)} />;
+          };
+        }
+      },
+    }
+  ),
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+import React from 'react';
+
 const baseTodo: Todo = {
   id: 1,
   userId: 1,
@@ -40,8 +62,8 @@ describe('TodoItem', () => {
       <TodoItem todo={baseTodo} onToggle={mockToggle} onEdit={vi.fn()} />
     );
 
-    const checkbox = screen.getByRole('checkbox');
-    await user.click(checkbox);
+    const toggleBtn = screen.getByRole('button', { name: /完了にする|未完了に戻す/ });
+    await user.click(toggleBtn);
 
     expect(mockToggle).toHaveBeenCalledWith(1);
   });
@@ -59,16 +81,19 @@ describe('TodoItem', () => {
     expect(mockEdit).toHaveBeenCalledWith(1);
   });
 
-  it('Test 4: completed todo has line-through class', () => {
+  it('Test 4: completed todo has strikethrough and gray text', () => {
     const completedTodo: Todo = { ...baseTodo, completed: true };
 
-    render(
+    const { container } = render(
       <TodoItem todo={completedTodo} onToggle={vi.fn()} onEdit={vi.fn()} />
     );
 
     const title = screen.getByText('Test Todo');
-    expect(title.className).toContain('line-through');
     expect(title.className).toContain('text-gray-400');
+
+    // strikethrough line span has width 100%
+    const strikeSpan = container.querySelector('span[style*="width: 100%"]');
+    expect(strikeSpan).toBeInTheDocument();
   });
 
   it('Test 5: dueAt null does not show due date', () => {
@@ -89,5 +114,31 @@ describe('TodoItem', () => {
     );
 
     expect(screen.queryByText('Work')).not.toBeInTheDocument();
+  });
+
+  it('Test 7: uncompleted todo CheckCircle button has aria-label 完了にする', () => {
+    render(
+      <TodoItem todo={baseTodo} onToggle={vi.fn()} onEdit={vi.fn()} />
+    );
+
+    expect(screen.getByRole('button', { name: '完了にする' })).toBeInTheDocument();
+  });
+
+  it('Test 8: completed todo CheckCircle button has aria-label 未完了に戻す', () => {
+    const completedTodo: Todo = { ...baseTodo, completed: true };
+
+    render(
+      <TodoItem todo={completedTodo} onToggle={vi.fn()} onEdit={vi.fn()} />
+    );
+
+    expect(screen.getByRole('button', { name: '未完了に戻す' })).toBeInTheDocument();
+  });
+
+  it('Test 9: SVG element is present', () => {
+    const { container } = render(
+      <TodoItem todo={baseTodo} onToggle={vi.fn()} onEdit={vi.fn()} />
+    );
+
+    expect(container.querySelector('svg')).toBeInTheDocument();
   });
 });

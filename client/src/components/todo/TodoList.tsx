@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useTodos, useToggleTodo } from '../../hooks/useTodos';
 import { useUiStore } from '../../stores/uiStore';
 import { TodoListParams } from '../../api/todos';
@@ -82,16 +83,45 @@ export function TodoList() {
       )}
 
       {!isLoading && todos.length > 0 && (
-        <div className="divide-y divide-gray-100">
-          {todos.map((todo) => (
-            <TodoItem
-              key={todo.id}
-              todo={todo}
-              onToggle={(id) => toggleTodo.mutate(id)}
-              onEdit={setEditTodoId}
-            />
-          ))}
-        </div>
+        /* Outer AnimatePresence: filter/sort change fade transition */
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${status}-${sort}-${order}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <div className="divide-y divide-gray-100">
+              {/* Inner AnimatePresence: individual todo enter/exit animation */}
+              <AnimatePresence initial={false}>
+                {todos.map((todo) => (
+                  <motion.div
+                    key={todo.id}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0, x: '-100%' }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    className="overflow-hidden"
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <TodoItem
+                        todo={todo}
+                        onToggle={(id) => toggleTodo.mutate(id)}
+                        onEdit={setEditTodoId}
+                      />
+                    </motion.div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       )}
     </div>
   );

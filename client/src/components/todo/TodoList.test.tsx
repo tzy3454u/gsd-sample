@@ -1,8 +1,27 @@
+import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 import { TodoList } from './TodoList';
 import { Todo } from '../../api/todos';
+
+vi.mock('motion/react', () => ({
+  motion: new Proxy(
+    {},
+    {
+      get: (_target, prop) => {
+        if (typeof prop === 'string') {
+          return (props: Record<string, unknown>) => {
+            const { initial, animate, exit, transition, ...rest } = props;
+            void initial; void animate; void exit; void transition;
+            return <div {...(rest as React.HTMLAttributes<HTMLDivElement>)} />;
+          };
+        }
+      },
+    }
+  ),
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 
 vi.mock('../../hooks/useTodos', () => ({
   useTodos: vi.fn(),
