@@ -17,7 +17,7 @@
 - [x] **Phase 3: Backend Todo API** - Todo CRUD・フィルタリング・ソートのAPIエンドポイントを実装する (completed 2026-03-13)
 - [x] **Phase 4: Frontend Foundation & Auth UI** - フロントエンド基盤と認証画面を構築し、バックエンドと統合する (completed 2026-03-14)
 - [x] **Phase 5: Frontend Todo UI** - Todo管理画面を構築し、APIと統合する (completed 2026-03-14)
-- [ ] **Phase 6: Rich UI & UX Polish** - アニメーション・楽観的UI更新でリッチな体験を完成させる
+- [x] **Phase 6: Rich UI & UX Polish** - アニメーション・楽観的UI更新でリッチな体験を完成させる (completed 2026-03-15)
 
 ## フェーズ詳細
 
@@ -106,7 +106,7 @@ Plans:
   1. Todoのチェックボックスをクリックするとアニメーションがトリガーされ、視覚的フィードバックが即座に現れる
   2. Todoの作成・削除・並び替えに滑らかなトランジションアニメーションが付いている
   3. APIレスポンスを待たずにUIが即時更新され（楽観的UI更新）、エラー時は自動的にロールバックされる
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [ ] 06-01-PLAN.md — 楽観的UI更新 (TanStack Query onMutate/onError/onSettled) + Sonnerトースト通知 + motion/sonner依存追加 (UX-02)
 - [ ] 06-02-PLAN.md — Motion 12アニメーション: カスタムSVGチェックボックス + AnimatePresenceリスト入退場 + モーダル開閉アニメーション + 目視検証 (UX-01)
@@ -123,4 +123,4 @@ Plans:
 | 3. Backend Todo API | 3/3 | Complete   | 2026-03-13 |
 | 4. Frontend Foundation & Auth UI | 3/3 | Complete   | 2026-03-14 |
 | 5. Frontend Todo UI | 2/2 | Complete   | 2026-03-14 |
-| 6. Rich UI & UX Polish | 1/2 | In Progress|  |
+| 6. Rich UI & UX Polish | 2/2 | Complete   | 2026-03-15 |

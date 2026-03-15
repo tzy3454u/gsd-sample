@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 06-01-PLAN.md
-last_updated: "2026-03-15T04:00:41.841Z"
-last_activity: "2026-03-15 — Plan 06-01 完了 (Task 1: useTodos.ts全4 mutation楽観的更新+Sonner Toaster+6テスト TDD)"
+stopped_at: Completed 06-02-PLAN.md (Task 1) — checkpoint:human-verify (Task 2) 待機中
+last_updated: "2026-03-15T04:05:10Z"
+last_activity: "2026-03-15 — Plan 06-02 Task 1 完了 (Motion 12アニメーション: SVGチェックボックス+AnimatePresence+ページ遷移フェード、全49テストパス)"
 progress:
   total_phases: 6
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 14
-  completed_plans: 13
-  percent: 93
+  completed_plans: 14
+  percent: 100
 ---
 
 # プロジェクトステート
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-12)
 
 ## 現在の位置
 
-Phase: 6 of 6 (Rich UI & UX Polish) — **進行中**
-Plan: 1 of 2 in current phase (06-01 完了)
-Status: Plan 06-01 complete — useTodos.ts全4 mutationにonMutate/onError/onSettled楽観的更新パターン実装、Sonner Toaster追加、TDD 6テスト全パス。
-Last activity: 2026-03-15 — Plan 06-01 完了 (Task 1: useTodos.ts楽観的更新+AppLayout Toaster+useTodos.test.tsx 6テスト TDD)
+Phase: 6 of 6 (Rich UI & UX Polish) — **checkpoint待機中**
+Plan: 2 of 2 in current phase (06-02 Task 1完了、Task 2 checkpoint:human-verify待ち)
+Status: Plan 06-02 Task 1 complete — motion/react AnimatePresence SVGチェックボックス・リストアニメーション・モーダル開閉・ページ遷移フェード実装。全49テストパス。
+Last activity: 2026-03-15 — Plan 06-02 Task 1 完了 (Motion 12アニメーション: SVGチェックボックス+AnimatePresence+ページ遷移フェード)
 
-Progress: [█████████░] 93% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 3/3完了, Phase 5: 2/2完了, Phase 6: 1/2進行中)
+Progress: [██████████] 100% (Phase 1: 2/2完了, Phase 2: 2/2完了, Phase 3: 3/3完了, Phase 4: 3/3完了, Phase 5: 2/2完了, Phase 6: 2/2進行中→checkpoint待ち)
 
 ## パフォーマンスメトリクス
 
@@ -117,6 +117,9 @@ Progress: [█████████░] 93% (Phase 1: 2/2完了, Phase 2: 2/2
 - [06-01]: getQueriesData/setQueriesData (plural) used for prefix-match cache operations — useTodos stores cache under ['todos', params] requiring prefix match, not exact match
 - [06-01]: onSettled replaces onSuccess for invalidateQueries — ensures server sync even on error path
 - [06-01]: npm install --no-workspaces used — bun drizzle-kit workspace: protocol in node_modules interferes with npm workspace install
+- [06-02]: motion.path自体にscale [0, 1.2, 1.0]を適用 — チェックマークのバウンスは仕様通り（外円motion.circleのscaleとは独立）
+- [06-02]: AnimatedOutletをrouter/index.tsxに定義 — createBrowserRouterではRouterProvider外のAnimatePresence使用不可
+- [06-02]: AnimatePresence内部条件化 — if(todoId===null)return null / if(!open)return nullをexit animation有効化のため内部条件に移行（Pitfall 4）
 
 ### 保留中のTodo
 
@@ -132,6 +135,6 @@ Progress: [█████████░] 93% (Phase 1: 2/2完了, Phase 2: 2/2
 
 ## セッション継続性
 
-Last session: 2026-03-15T04:00:41.838Z
-Stopped at: Completed 06-01-PLAN.md
+Last session: 2026-03-15T04:05:10Z
+Stopped at: checkpoint:human-verify (Task 2) in 06-02-PLAN.md
 Resume file: None
