@@ -106,7 +106,10 @@ Plans:
   1. Todoのチェックボックスをクリックするとアニメーションがトリガーされ、視覚的フィードバックが即座に現れる
   2. Todoの作成・削除・並び替えに滑らかなトランジションアニメーションが付いている
   3. APIレスポンスを待たずにUIが即時更新され（楽観的UI更新）、エラー時は自動的にロールバックされる
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 06-01-PLAN.md — 楽観的UI更新 (TanStack Query onMutate/onError/onSettled) + Sonnerトースト通知 + motion/sonner依存追加 (UX-02)
+- [ ] 06-02-PLAN.md — Motion 12アニメーション: カスタムSVGチェックボックス + AnimatePresenceリスト入退場 + モーダル開閉アニメーション + 目視検証 (UX-01)
 
 ## 進捗
 
@@ -120,4 +123,4 @@ Plans:
 | 3. Backend Todo API | 3/3 | Complete   | 2026-03-13 |
 | 4. Frontend Foundation & Auth UI | 3/3 | Complete   | 2026-03-14 |
 | 5. Frontend Todo UI | 2/2 | Complete   | 2026-03-14 |
-| 6. Rich UI & UX Polish | 0/TBD | Not started | - |
+| 6. Rich UI & UX Polish | 0/2 | Not started | - |
